@@ -1,0 +1,15 @@
+# Netlify build settings for the Angular app
+
+[build]
+  command = "npm run build"
+  publish = "dist/plant-care-planner/browser"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Client-side routing: serve index.html for every path, so refreshing
+# /plants/3 or opening it from a link doesn't give a 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
