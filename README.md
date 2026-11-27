@@ -7,7 +7,7 @@ server is slow by queuing changes on the device and syncing them later.
 
 Internet Programming project, UACS 2026.
 
-- **Live app:** _coming soon_
+- **Live app:** https://plant-care-planner.netlify.app
 - **Backend:** [Plant Care API](https://github.com/andrejd6082/Plant-Care-API)
   (Spring Boot), live at https://plant-care-api-5w0f.onrender.com
 
