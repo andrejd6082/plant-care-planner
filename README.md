@@ -1,59 +1,40 @@
-# PlantCarePlanner
+# Plant Care Planner
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+An Angular web app for my household (me and my parents) to see which of our
+houseplants need water today, log a watering in one tap and record who did it,
+and plan care across our rooms. It keeps working when the connection or the
+server is slow by queuing changes on the device and syncing them later.
 
-## Development server
+Internet Programming project, UACS 2026.
 
-To start a local development server, run:
+- **Live app:** _coming soon_
+- **Backend:** [Plant Care API](https://github.com/andrejd6082/Plant-Care-API)
+  (Spring Boot), live at https://plant-care-api-5w0f.onrender.com
 
-```bash
-ng serve
-```
+## Run locally
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Requires Node.js 20 or newer.
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
-
-To build the project run:
+Then open http://localhost:4200.
 
 ```bash
-ng build
+npm test        # unit tests (Vitest)
+npm run build   # production build in dist/
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## AI usage
 
-## Running unit tests
+I use AI tools in this project and list them here, as the course requires.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+| Tool | Used for |
+|------|----------|
+| Claude (Claude Code) | Helping draft the project proposal; preparing the backend for deployment (CORS, Postgres, Docker, Render/Neon setup); setting up this repository. Later: help with implementation, explained step by step and committed in small pieces. |
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The instructions I give the AI assistant are in [`CLAUDE.md`](CLAUDE.md).
+How the work went, including where AI got things wrong, is in
+[`DEVLOG.md`](DEVLOG.md).
