@@ -1,0 +1,21 @@
+// A plant as the API returns it (PlantResponse in the backend).
+// Times are UTC strings without a zone, e.g. "2026-11-27T12:53:57";
+// turn them into dates with parseApiTime.
+export interface Plant {
+  id: number;
+  name: string;
+  species: string;
+  room: string;
+  recommendedDaysBetweenWater: number;
+  lastWateredAt: string | null;
+  lastWateredBy: string | null;
+  lastFertilisedAt: string | null;
+  createdAt: string;
+  needsWatering: boolean;
+}
+
+// The parts of a Spring Data page that the app uses.
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+}
