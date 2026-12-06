@@ -1,0 +1,40 @@
+<h2>Plants</h2>
+
+@if (plants.isLoading() && !plants.hasValue()) {
+  <p class="state" role="status">
+    Loading plants…
+    <span class="hint">The free server sleeps when nobody uses it, so the first load can take up to a minute.</span>
+  </p>
+} @else if (plants.error()) {
+  <div class="state error" role="alert">
+    <p>Couldn't load the plants. Check your connection, or the server may still be waking up.</p>
+    <button type="button" (click)="plants.reload()">Try again</button>
+  </div>
+} @else if (sorted().length === 0) {
+  <p class="state">No plants yet.</p>
+} @else {
+  <ul class="plants">
+    @for (plant of sorted(); track plant.id) {
+      <li class="plant" [class.thirsty]="plant.needsWatering">
+        <div class="head">
+          <h3>{{ plant.name }}</h3>
+          @if (plant.needsWatering) {
+            <span class="badge">Needs water</span>
+          }
+        </div>
+        <p class="meta">{{ plant.species }} · {{ plant.room }}</p>
+        <p class="meta">
+          @if (plant.lastWateredAt; as wateredAt) {
+            Last watered {{ parseApiTime(wateredAt) | date: 'd MMM, HH:mm' }}
+            @if (plant.lastWateredBy) {
+              by {{ plant.lastWateredBy }}
+            }
+          } @else {
+            Never watered
+          }
+          · every {{ plant.recommendedDaysBetweenWater }} days
+        </p>
+      </li>
+    }
+  </ul>
+}

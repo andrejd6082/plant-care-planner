@@ -1,0 +1,75 @@
+h2 {
+  margin: 0 0 1rem;
+}
+
+.state {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.hint {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.error {
+  border: 1px solid var(--danger);
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+}
+
+.plants {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.plant {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+
+  &.thirsty {
+    border-left-color: var(--warning);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--warning);
+  color: #3a2a00;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.meta {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
