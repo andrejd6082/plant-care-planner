@@ -36,3 +36,33 @@ Where I got stuck:
 - CORS kept blocking Netlify even though the value looked right. Re-pasting it on Render fixed it, probably a hidden character.
 - Docker Desktop froze and wouldn't quit so i had to reinstall it.
 - The API was not behaving as i expected so i deployed it with better code structure.
+
+## 2026-12-06
+
+Worked on:
+
+-The Angular app now loads my plants from the live API at /plants.
+-The API settings (address and key) are in one environment file.
+-An interceptor adds the API key to every request to the API.
+-A helper reads the API times as UTC.
+-The plant list has loading, error (with "Try again") and empty states.
+-Plants that need water are listed first, and it shows who watered last.
+-10 tests pass, and the site redeployed on Netlify.
+
+Decisions:
+
+-One environment file instead of separate local and live ones, because both use the same API (rejected: two files with the same content).
+-httpResource (signals) instead of the older Observable style, because it tracks loading and errors for me
+-the key is sent only to my API, never to other sites.
+-the key is visible in the browser anyway, so it's only a demo guard.
+
+AI: helped / got wrong
+
+-Explained me the service logic correctly, the list and the tests.
+-One of the tests I ran with help of Claude timed out at first and I had to fix the test (waited for the page to settle while a request was still open).
+-The loading message says "up to a minute", but the server took 80 seconds to wake today, so the text is slightly off.
+
+Got stuck:
+
+-The API took 80 seconds to wake up, so the first test in the browser looked stuck on "Loading…".
+-Times from the API have no time zone, so the browser would show them an hour off; the fix is to add "Z".
