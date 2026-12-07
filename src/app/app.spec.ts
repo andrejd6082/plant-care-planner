@@ -10,11 +10,12 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('shows the app name and a link to the plants', async () => {
+  it('shows the app name and links to Today and Plants', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelector('h1')?.textContent).toContain('Plant Care Planner');
-    expect(page.querySelector('nav a')?.getAttribute('href')).toBe('/plants');
+    const links = [...page.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/today', '/plants']);
   });
 });

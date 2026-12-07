@@ -1,0 +1,51 @@
+<h2>Today</h2>
+
+<app-who-picker />
+
+@if (plants.isLoading() && !plants.hasValue()) {
+  <p class="state" role="status">
+    Loading plants…
+    <span class="hint">The free server sleeps when nobody uses it, so the first load can take up to a minute.</span>
+  </p>
+} @else if (plants.error()) {
+  <div class="state error" role="alert">
+    <p>Couldn't load the plants. Check your connection, or the server may still be waking up.</p>
+    <button type="button" (click)="plants.reload()">Try again</button>
+  </div>
+} @else if (thirsty().length === 0) {
+  <p class="state">Nothing needs water today.</p>
+} @else {
+  @if (!household.current()) {
+    <p class="hint">Pick who is watering to log a watering.</p>
+  }
+  <ul class="plants">
+    @for (plant of thirsty(); track plant.id) {
+      @let save = saves()[plant.id];
+      <li class="plant" [class.done]="save?.kind === 'done'">
+        <div class="info">
+          <h3>{{ plant.name }}</h3>
+          <p class="meta">{{ plant.room }} · {{ overdueText(plant) }}</p>
+        </div>
+
+        @if (save?.kind === 'done') {
+          <p class="done-note">✓ Watered by {{ save.by }}</p>
+        } @else {
+          <button
+            type="button"
+            [disabled]="!household.current() || save?.kind === 'saving'"
+            (click)="water(plant)"
+          >
+            {{ save?.kind === 'saving' ? 'Saving…' : 'Watered' }}
+            <span class="visually-hidden">{{ plant.name }}</span>
+          </button>
+        }
+
+        <p class="message" role="status">
+          @if (save?.kind === 'error') {
+            {{ save.message }}
+          }
+        </p>
+      </li>
+    }
+  </ul>
+}
