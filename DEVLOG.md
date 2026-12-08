@@ -66,3 +66,26 @@ Got stuck:
 
 -The API took 80 seconds to wake up, so the first test in the browser looked stuck on "Loading…".
 -Times from the API have no time zone, so the browser would show them an hour off; the fix is to add "Z".
+
+## 2026-12-08
+
+Worked on:
+- New Today page (now the home page): shows only plants that need water, most overdue first.
+- One-tap "Watered" button that saves the watering to the API.
+- "Who is watering?" picker with Andrej / Mom / Dad, remembered on each device.
+- A function that works out how many days a plant is overdue, using the same rule as the API.
+- 25 tests pass, and the site redeployed on Netlify.
+
+Decisions (and alternatives I rejected):
+- Fixed name buttons instead of a text field, so names are quick to pick and always spelled the same (rejected: typing a name).
+- Pick the name once per device instead of choosing it on every tap.
+- A watered plant stays on screen with "✓ Watered by …" instead of disappearing right away.
+- Today is the home page, because that's what we open the app for.
+
+AI: where it helped, where it got things wrong, how I noticed:
+- AI helped mi write the service method, the picker, the Today page and the tests, and explained them to me.
+- I decided not to let it test a real watering, so it wouldn't save a fake watering in my real data.
+
+Got stuck on / how I got unstuck:
+- The server took over 2 minutes to wake up, so the first check timed out. The loading text says "up to a minute", which is wrong now. I need to fix that before the demo.
+
