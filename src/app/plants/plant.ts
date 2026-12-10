@@ -14,6 +14,14 @@ export interface Plant {
   needsWatering: boolean;
 }
 
+// One entry in a plant's watering history (WateringEvent in the backend).
+export interface Watering {
+  id: number;
+  wateredAt: string;
+  wateredBy: string | null;
+  notes: string | null;
+}
+
 // The parts of a Spring Data page that the app uses.
 export interface Page<T> {
   content: T[];

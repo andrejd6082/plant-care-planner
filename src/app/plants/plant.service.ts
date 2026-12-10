@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Page, Plant } from './plant';
+import { Page, Plant, Watering } from './plant';
 
 @Injectable({ providedIn: 'root' })
 export class PlantService {
@@ -16,6 +16,19 @@ export class PlantService {
   // size=100: the API pages results (20 by default); a household has far fewer.
   plants() {
     return httpResource<Page<Plant>>(() => `${this.plantsUrl}?size=100`);
+  }
+
+  // One plant. Takes the id as a signal, so when the id changes (another
+  // plant is opened) the resource loads the new plant by itself.
+  plant(id: () => number) {
+    return httpResource<Plant>(() => `${this.plantsUrl}/${id()}`);
+  }
+
+  // A plant's watering history, newest first (sorted by the API).
+  waterings(id: () => number) {
+    return httpResource<Page<Watering>>(
+      () => `${this.plantsUrl}/${id()}/waterings?size=50&sort=wateredAt,desc`,
+    );
   }
 
   // Logs a watering. httpResource is for loading data, so changes go through
