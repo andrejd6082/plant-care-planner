@@ -3,15 +3,9 @@
 <app-who-picker />
 
 @if (plants.isLoading() && !plants.hasValue()) {
-  <p class="state" role="status">
-    Loading plants…
-    <span class="hint">The free server sleeps when nobody uses it, so the first load can take up to a minute.</span>
-  </p>
+  <app-loading what="plants" />
 } @else if (plants.error()) {
-  <div class="state error" role="alert">
-    <p>Couldn't load the plants. Check your connection, or the server may still be waking up.</p>
-    <button type="button" (click)="plants.reload()">Try again</button>
-  </div>
+  <app-load-error what="the plants" (retry)="plants.reload()" />
 } @else if (thirsty().length === 0) {
   <p class="state">Nothing needs water today.</p>
 } @else {

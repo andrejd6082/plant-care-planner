@@ -5,6 +5,7 @@ import { Plant } from '../plants/plant';
 import { byUrgency, daysOverdue } from '../plants/overdue';
 import { HouseholdService } from '../household/household.service';
 import { WhoPicker } from '../household/who-picker';
+import { Loading, LoadError } from '../shared/load-states';
 
 // What happened to the last "Watered" tap for one plant.
 type SaveState =
@@ -14,7 +15,7 @@ type SaveState =
 
 @Component({
   selector: 'app-today',
-  imports: [WhoPicker],
+  imports: [WhoPicker, Loading, LoadError],
   templateUrl: './today.html',
   styleUrl: './today.scss',
 })

@@ -2,10 +2,11 @@ import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { PlantService } from '../plant.service';
 import { parseApiTime } from '../../core/api-time';
+import { Loading, LoadError } from '../../shared/load-states';
 
 @Component({
   selector: 'app-plant-list',
-  imports: [DatePipe],
+  imports: [DatePipe, Loading, LoadError],
   templateUrl: './plant-list.html',
   styleUrl: './plant-list.scss',
 })

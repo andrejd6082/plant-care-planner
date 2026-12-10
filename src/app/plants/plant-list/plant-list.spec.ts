@@ -48,7 +48,7 @@ describe('PlantList', () => {
 
   it('says it is loading and that the server may be waking up', async () => {
     expect(text()).toContain('Loading plants');
-    expect(text()).toContain('up to a minute');
+    expect(text()).toContain('2–3 minutes');
     await respond({ content: [], totalElements: 0 });
   });
 

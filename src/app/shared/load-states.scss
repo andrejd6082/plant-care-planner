@@ -1,0 +1,21 @@
+.state {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.hint {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.error {
+  border: 1px solid var(--danger);
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+}
