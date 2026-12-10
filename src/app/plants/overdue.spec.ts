@@ -1,4 +1,4 @@
-import { byUrgency, daysOverdue } from './overdue';
+import { byUrgency, daysOverdue, nextWatering } from './overdue';
 import { Plant } from './plant';
 
 function plant(name: string, lastWateredAt: string | null, every = 7): Plant {
@@ -50,5 +50,15 @@ describe('byUrgency', () => {
       plant('C', '2026-11-20T12:00:00'), // 11 days overdue
     ];
     expect(plants.sort(byUrgency(now)).map((p) => p.name)).toEqual(['B', 'C', 'A']);
+  });
+});
+
+describe('nextWatering', () => {
+  it('is the last watering plus the recommended days, in UTC', () => {
+    expect(nextWatering(plant('Aloe', '2026-12-08T00:10:43'))?.toISOString()).toBe('2026-12-15T00:10:43.000Z');
+  });
+
+  it('is null for a plant that was never watered', () => {
+    expect(nextWatering(plant('Fern', null))).toBeNull();
   });
 });

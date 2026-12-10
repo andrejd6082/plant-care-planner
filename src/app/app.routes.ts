@@ -12,5 +12,10 @@ export const routes: Routes = [
     title: 'Plants · Plant Care Planner',
     loadComponent: () => import('./plants/plant-list/plant-list').then((m) => m.PlantList),
   },
+  {
+    path: 'plants/:id',
+    title: 'Plant · Plant Care Planner',
+    loadComponent: () => import('./plants/plant-detail/plant-detail').then((m) => m.PlantDetail),
+  },
   { path: '**', redirectTo: 'today' },
 ];

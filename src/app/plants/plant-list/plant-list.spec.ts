@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { PlantList } from './plant-list';
 import { Plant } from '../plant';
 import { environment } from '../../../environments/environment';
@@ -37,7 +38,7 @@ describe('PlantList', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [PlantList],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PlantList);

@@ -1,0 +1,43 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+import { PlantService } from '../plant.service';
+import { daysOverdue, nextWatering } from '../overdue';
+import { parseApiTime } from '../../core/api-time';
+import { Loading, LoadError } from '../../shared/load-states';
+
+@Component({
+  selector: 'app-plant-detail',
+  imports: [DatePipe, RouterLink, Loading, LoadError],
+  templateUrl: './plant-detail.html',
+  styleUrl: './plant-detail.scss',
+})
+export class PlantDetail {
+  // Filled from the :id in the URL (withComponentInputBinding in app.config).
+  readonly id = input.required<string>();
+  private readonly plantId = computed(() => Number(this.id()));
+
+  private readonly plantService = inject(PlantService);
+  protected readonly plant = this.plantService.plant(this.plantId);
+  protected readonly history = this.plantService.waterings(this.plantId);
+
+  // A 404 is not a broken connection: the plant does not exist (or was deleted).
+  protected readonly notFound = computed(
+    () => (this.plant.error() as HttpErrorResponse | undefined)?.status === 404,
+  );
+
+  protected readonly status = computed(() => {
+    if (!this.plant.hasValue()) return '';
+    const plant = this.plant.value();
+    const days = daysOverdue(plant, new Date());
+    if (days === null) return 'Never watered';
+    if (days > 0) return days === 1 ? 'Needs water, 1 day overdue' : `Needs water, ${days} days overdue`;
+    if (days === 0) return 'Needs water today';
+    return '';
+  });
+
+  protected readonly next = computed(() => (this.plant.hasValue() ? nextWatering(this.plant.value()) : null));
+
+  protected readonly parseApiTime = parseApiTime;
+}

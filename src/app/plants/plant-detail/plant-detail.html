@@ -1,0 +1,59 @@
+<a class="back" routerLink="/plants">← All plants</a>
+
+@if (plant.isLoading() && !plant.hasValue()) {
+  <app-loading what="the plant" />
+} @else if (notFound()) {
+  <p class="state" role="alert">This plant doesn't exist, or it was removed.</p>
+} @else if (plant.error()) {
+  <app-load-error what="the plant" (retry)="plant.reload(); history.reload()" />
+} @else if (plant.hasValue()) {
+  @let p = plant.value();
+  <h2>{{ p.name }}</h2>
+  @if (status()) {
+    <p class="badge">{{ status() }}</p>
+  }
+
+  <dl class="facts">
+    <dt>Species</dt>
+    <dd>{{ p.species }}</dd>
+    <dt>Room</dt>
+    <dd>{{ p.room }}</dd>
+    <dt>Water every</dt>
+    <dd>{{ p.recommendedDaysBetweenWater }} days</dd>
+    @if (next(); as nextDate) {
+      <dt>Next watering</dt>
+      <dd>{{ nextDate | date: 'EEE d MMM' }}</dd>
+    }
+    <dt>Last fertilised</dt>
+    <dd>
+      @if (p.lastFertilisedAt; as fertilisedAt) {
+        {{ parseApiTime(fertilisedAt) | date: 'd MMM y' }}
+      } @else {
+        Never
+      }
+    </dd>
+  </dl>
+
+  <h3>Watering history</h3>
+  @if (history.isLoading() && !history.hasValue()) {
+    <app-loading what="the history" />
+  } @else if (history.error()) {
+    <app-load-error what="the history" (retry)="history.reload()" />
+  } @else if (history.hasValue() && history.value().content.length === 0) {
+    <p class="state">Not watered yet.</p>
+  } @else if (history.hasValue()) {
+    <ol class="history">
+      @for (watering of history.value().content; track watering.id) {
+        <li>
+          <time [attr.datetime]="parseApiTime(watering.wateredAt).toISOString()">
+            {{ parseApiTime(watering.wateredAt) | date: 'EEE d MMM y, HH:mm' }}
+          </time>
+          <span class="by">{{ watering.wateredBy ?? 'Someone' }}</span>
+          @if (watering.notes) {
+            <span class="notes">{{ watering.notes }}</span>
+          }
+        </li>
+      }
+    </ol>
+  }
+}

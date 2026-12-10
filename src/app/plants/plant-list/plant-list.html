@@ -11,7 +11,7 @@
     @for (plant of sorted(); track plant.id) {
       <li class="plant" [class.thirsty]="plant.needsWatering">
         <div class="head">
-          <h3>{{ plant.name }}</h3>
+          <h3><a [routerLink]="['/plants', plant.id]">{{ plant.name }}</a></h3>
           @if (plant.needsWatering) {
             <span class="badge">Needs water</span>
           }
