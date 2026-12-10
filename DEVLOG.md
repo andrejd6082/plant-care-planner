@@ -1,6 +1,7 @@
+
 # Development log
 
-A short log written while I work on the project. New entries go at the top.
+A short log written while I work on the project. New entries go at the bottom.
 
 <!--
 Template for each entry (a few bullet points is enough):
@@ -15,23 +16,23 @@ Template for each entry (a few bullet points is enough):
 
 ## 2026-11-29
 
-Things I worked on are:
+**Things I worked on are:**
 - The proposal which was approved.
 - The API which now records who watered and the real time of the watering.
 - I made the API run in UTC time.
 - I created the Angular repo: README with AI usage, CLAUDE.md, DEVLOG.
 - The site is live on Netlify and can talk to the API (CORS).
 
-The decisions i chose:
+**The decisions i chose:**
 - Render + Neon for the API, because both are free (rejected: paying $7 a month for Render).
 - The app sends the time of the watering, so a watering can be logged later.
 - All times in UTC, so the server's time zone can't shift them.
 
-What AI: helped / got wrong:
+**What AI: helped / got wrong:**
 - Helped me with the deploy setup and with finding the CORS problem.
 - It installed the Intel version of gh, which didn't work on my Mac.
 
-Where I got stuck:
+**Where I got stuck:**
 
 - CORS kept blocking Netlify even though the value looked right. Re-pasting it on Render fixed it, probably a hidden character.
 - Docker Desktop froze and wouldn't quit so i had to reinstall it.
@@ -39,53 +40,75 @@ Where I got stuck:
 
 ## 2026-12-06
 
-Worked on:
+**Worked on:**
 
--The Angular app now loads my plants from the live API at /plants.
--The API settings (address and key) are in one environment file.
--An interceptor adds the API key to every request to the API.
--A helper reads the API times as UTC.
--The plant list has loading, error (with "Try again") and empty states.
--Plants that need water are listed first, and it shows who watered last.
--10 tests pass, and the site redeployed on Netlify.
+- The Angular app now loads my plants from the live API at /plants.
+- The API settings (address and key) are in one environment file.
+- An interceptor adds the API key to every request to the API.
+- A helper reads the API times as UTC.
+- The plant list has loading, error (with "Try again") and empty states.
+- Plants that need water are listed first, and it shows who watered last.
+- 10 tests pass, and the site redeployed on Netlify.
 
-Decisions:
+**Decisions:**
 
--One environment file instead of separate local and live ones, because both use the same API (rejected: two files with the same content).
--httpResource (signals) instead of the older Observable style, because it tracks loading and errors for me
--the key is sent only to my API, never to other sites.
--the key is visible in the browser anyway, so it's only a demo guard.
+- One environment file instead of separate local and live ones, because both use the same API (rejected: two files with the same content).
+- httpResource (signals) instead of the older Observable style, because it tracks loading and errors for me
+- the key is sent only to my API, never to other sites.
+- the key is visible in the browser anyway, so it's only a demo guard.
 
-AI: helped / got wrong
+**AI: helped / got wrong**
 
--Explained me the service logic correctly, the list and the tests.
--One of the tests I ran with help of Claude timed out at first and I had to fix the test (waited for the page to settle while a request was still open).
--The loading message says "up to a minute", but the server took 80 seconds to wake today, so the text is slightly off.
+- Explained me the service logic correctly, the list and the tests.
+- One of the tests I ran with help of Claude timed out at first and I had to fix the test (waited for the page to settle while a request was still open).
+- The loading message says "up to a minute", but the server took 80 seconds to wake today, so the text is slightly off.
 
-Got stuck:
+**Got stuck:**
 
--The API took 80 seconds to wake up, so the first test in the browser looked stuck on "Loading…".
--Times from the API have no time zone, so the browser would show them an hour off; the fix is to add "Z".
+- The API took 80 seconds to wake up, so the first test in the browser looked stuck on "Loading…".
+- Times from the API have no time zone, so the browser would show them an hour off; the fix is to add "Z".
 
 ## 2026-12-08
 
-Worked on:
+**Worked on:**
 - New Today page (now the home page): shows only plants that need water, most overdue first.
 - One-tap "Watered" button that saves the watering to the API.
 - "Who is watering?" picker with Andrej / Mom / Dad, remembered on each device.
 - A function that works out how many days a plant is overdue, using the same rule as the API.
 - 25 tests pass, and the site redeployed on Netlify.
 
-Decisions (and alternatives I rejected):
+**Decisions (and alternatives I rejected):**
 - Fixed name buttons instead of a text field, so names are quick to pick and always spelled the same (rejected: typing a name).
 - Pick the name once per device instead of choosing it on every tap.
 - A watered plant stays on screen with "✓ Watered by …" instead of disappearing right away.
 - Today is the home page, because that's what we open the app for.
 
-AI: where it helped, where it got things wrong, how I noticed:
-- AI helped mi write the service method, the picker, the Today page and the tests, and explained them to me.
+**AI: where it helped, where it got things wrong, how I noticed:**
+- AI helped me write the service method, the picker, the Today page and the tests, and explained them to me.
 - I decided not to let it test a real watering, so it wouldn't save a fake watering in my real data.
 
-Got stuck on / how I got unstuck:
+**Got stuck on / how I got unstuck:**
 - The server took over 2 minutes to wake up, so the first check timed out. The loading text says "up to a minute", which is wrong now. I need to fix that before the demo.
 
+## 2026-12-11
+
+**Worked on:**
+- New plant detail page at /plants/:id: species, room, how often to water, next watering date, last fertilised, and the full watering history with who watered and when.
+- Plant names on the Plants page now link to the detail page.
+- The loading and error messages are now shared by all three screens instead of copied.
+- Changed the wake-up note from "up to a minute" to "2–3 minutes".
+- 31 tests pass, and the site redeployed on Netlify.
+
+**Decisions (and alternatives I rejected):**
+- Shared loading/error components, because the same code was in two pages and a third was coming (rejected: copying it a third time).
+- A missing plant (404) gets its own message instead of "Try again", because retrying can't fix a plant that doesn't exist.
+- The API sorts the history newest first, instead of sorting in the browser.
+- The router passes the plant id straight into the component (withComponentInputBinding).
+
+**AI: where it helped, where it got things wrong, how I noticed:**
+- With the help of AI the shared components are made, the service methods, the detail page and the tests, and explained them to me.
+- The "up to a minute" text turned out wrong: the server took over 2 minutes in real use, so we fixed it.
+
+**Got stuck on / how I got unstuck:**
+- The server took over 2.5 minutes to wake up this time. Before the demo I'll open the site a few minutes early.
+- Only one plant in the database, and it isn't due until Dec 15, so the Today page would be empty at the checkpoint. I need to add our real plants.
