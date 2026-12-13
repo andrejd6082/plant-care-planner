@@ -1,0 +1,45 @@
+<p class="back"><a routerLink="/plants">← All plants</a></p>
+
+<h2>Add a plant</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="field">
+    <label for="name">Name</label>
+    <input id="name" formControlName="name" autocomplete="off" placeholder="e.g. Big Monstera"
+      [attr.aria-invalid]="invalid('name')" aria-describedby="name-error" />
+    <p id="name-error" class="field-error">
+      @if (invalid('name')) { Give the plant a name. }
+    </p>
+  </div>
+
+  <div class="field">
+    <label for="species">Species</label>
+    <input id="species" formControlName="species" autocomplete="off" placeholder="e.g. Monstera deliciosa"
+      [attr.aria-invalid]="invalid('species')" aria-describedby="species-error" />
+    <p id="species-error" class="field-error">
+      @if (invalid('species')) { Enter the species. }
+    </p>
+  </div>
+
+  <div class="field">
+    <label for="room">Room</label>
+    <input id="room" formControlName="room" autocomplete="off" placeholder="e.g. Living Room"
+      [attr.aria-invalid]="invalid('room')" aria-describedby="room-error" />
+    <p id="room-error" class="field-error">
+      @if (invalid('room')) { Enter the room it stands in. }
+    </p>
+  </div>
+
+  <div class="field">
+    <label for="days">Water every (days)</label>
+    <input id="days" type="number" inputmode="numeric" min="1" max="365" formControlName="recommendedDaysBetweenWater"
+      [attr.aria-invalid]="invalid('recommendedDaysBetweenWater')" aria-describedby="days-error" />
+    <p id="days-error" class="field-error">
+      @if (invalid('recommendedDaysBetweenWater')) { Enter a number from 1 to 365. }
+    </p>
+  </div>
+
+  <p class="message" role="alert">{{ error() }}</p>
+
+  <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Add plant' }}</button>
+</form>

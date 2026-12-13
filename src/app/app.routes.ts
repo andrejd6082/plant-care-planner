@@ -12,6 +12,12 @@ export const routes: Routes = [
     title: 'Plants · Plant Care Planner',
     loadComponent: () => import('./plants/plant-list/plant-list').then((m) => m.PlantList),
   },
+  // Before 'plants/:id', so "new" isn't read as a plant id.
+  {
+    path: 'plants/new',
+    title: 'Add a plant · Plant Care Planner',
+    loadComponent: () => import('./plants/plant-form/plant-form').then((m) => m.PlantForm),
+  },
   {
     path: 'plants/:id',
     title: 'Plant · Plant Care Planner',

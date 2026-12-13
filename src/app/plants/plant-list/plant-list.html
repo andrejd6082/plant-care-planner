@@ -1,11 +1,14 @@
-<h2>Plants</h2>
+<div class="title">
+  <h2>Plants</h2>
+  <a class="add" routerLink="/plants/new">+ Add plant</a>
+</div>
 
 @if (plants.isLoading() && !plants.hasValue()) {
   <app-loading what="plants" />
 } @else if (plants.error()) {
   <app-load-error what="the plants" (retry)="plants.reload()" />
 } @else if (sorted().length === 0) {
-  <p class="state">No plants yet.</p>
+  <p class="state">No plants yet. <a routerLink="/plants/new">Add your first plant</a>.</p>
 } @else {
   <ul class="plants">
     @for (plant of sorted(); track plant.id) {

@@ -1,0 +1,51 @@
+.back {
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  margin: 0 0 1rem;
+}
+
+form {
+  max-width: 28rem;
+}
+
+.field {
+  margin-bottom: 0.5rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #999;
+  border-radius: 0.375rem;
+  font: inherit;
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}
+
+.field-error,
+.message {
+  min-height: 1.25rem;
+  margin: 0.25rem 0 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.message {
+  margin-bottom: 0.75rem;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
