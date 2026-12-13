@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { PlantDetail } from './plant-detail';
 import { Plant } from '../plant';
 import { environment } from '../../../environments/environment';
+import { HouseholdService } from '../../household/household.service';
 
 const plantUrl = `${environment.apiUrl}/plants/1`;
 const historyUrl = `${environment.apiUrl}/plants/1/waterings?size=50&sort=wateredAt,desc`;
@@ -30,6 +31,7 @@ describe('PlantDetail', () => {
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
 
   beforeEach(() => {
+    localStorage.clear(); // nobody picked in "Who is watering?"
     TestBed.configureTestingModule({
       imports: [PlantDetail],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -211,5 +213,43 @@ describe('PlantDetail', () => {
 
     const edit = (fixture.nativeElement as HTMLElement).querySelector('a.button-link')!;
     expect(edit.getAttribute('href')).toBe('/plants/1/edit');
+  });
+
+  it('logs a watering with a note, then reloads the plant and its history', async () => {
+    TestBed.inject(HouseholdService).choose('Mom');
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#notes')!;
+    input.value = 'Leaves looked dry';
+    input.dispatchEvent(new Event('input'));
+    (fixture.nativeElement as HTMLElement).querySelector('app-water-form form')!.dispatchEvent(new Event('submit'));
+
+    const post = backend.expectOne(`${environment.apiUrl}/plants/1/waterings`);
+    expect(post.request.body).toEqual({ wateredBy: 'Mom', notes: 'Leaves looked dry' });
+    post.flush({}, { status: 201, statusText: 'Created' });
+    TestBed.tick();
+
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush({
+      content: [{ id: 9, wateredAt: '2026-12-13T13:00:00', wateredBy: 'Mom', notes: 'Leaves looked dry' }],
+      totalElements: 1,
+    });
+    await fixture.whenStable();
+    expect(text()).toContain('Leaves looked dry');
+    expect(input.value).toBe('');
+  });
+
+  it('cannot log a watering until someone is picked', async () => {
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('app-water-form button')!;
+    expect(button.disabled).toBe(true);
+    expect(text()).toContain('Pick who is watering first.');
   });
 });

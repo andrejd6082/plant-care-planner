@@ -8,10 +8,11 @@ import { parseApiTime } from '../../core/api-time';
 import { Loading, LoadError } from '../../shared/load-states';
 import { FertiliseForm } from './fertilise-form';
 import { MoveRoomForm } from './move-room-form';
+import { WaterForm } from './water-form';
 
 @Component({
   selector: 'app-plant-detail',
-  imports: [DatePipe, RouterLink, Loading, LoadError, FertiliseForm, MoveRoomForm],
+  imports: [DatePipe, RouterLink, Loading, LoadError, FertiliseForm, MoveRoomForm, WaterForm],
   templateUrl: './plant-detail.html',
   styleUrl: './plant-detail.scss',
 })
@@ -42,6 +43,12 @@ export class PlantDetail {
   });
 
   protected readonly next = computed(() => (this.plant.hasValue() ? nextWatering(this.plant.value()) : null));
+
+  // After a watering is saved: the status, next watering and history change.
+  protected watered(): void {
+    this.plant.reload();
+    this.history.reload();
+  }
 
   // After a fertilising is saved: "Last fertilised" and the history change.
   protected fertilised(): void {

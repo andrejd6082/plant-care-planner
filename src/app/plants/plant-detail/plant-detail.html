@@ -45,10 +45,8 @@
     </dd>
   </dl>
 
-  <h3>Move to another room</h3>
-  <app-move-room-form [plantId]="p.id" [currentRoom]="p.room" (moved)="plant.reload()" />
-
-  <h3>Watering history</h3>
+  <h3>Watering</h3>
+  <app-water-form [plantId]="p.id" (saved)="watered()" />
   @if (history.isLoading() && !history.hasValue()) {
     <app-loading what="the history" />
   } @else if (history.error()) {
@@ -91,4 +89,7 @@
       }
     </ol>
   }
+
+  <h3>Move to another room</h3>
+  <app-move-room-form [plantId]="p.id" [currentRoom]="p.room" (moved)="plant.reload()" />
 }

@@ -52,9 +52,11 @@ export class PlantService {
 
   // Logs a watering. httpResource is for loading data, so changes go through
   // HttpClient. The API answers 409 if the plant was watered in the last 24 hours.
-  // The time is left out, so the server records "now".
-  water(plantId: number, wateredBy: string): Observable<unknown> {
-    return this.http.post(`${this.plantsUrl}/${plantId}/waterings`, { wateredBy });
+  // The time is left out, so the server records "now". A note is optional and
+  // only sent when there is one.
+  water(plantId: number, wateredBy: string, notes?: string): Observable<unknown> {
+    const body = notes ? { wateredBy, notes } : { wateredBy };
+    return this.http.post(`${this.plantsUrl}/${plantId}/waterings`, body);
   }
 
   // Logs a fertilising. The API needs the product used; the time is left

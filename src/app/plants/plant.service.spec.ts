@@ -92,3 +92,19 @@ describe('PlantService.update and remove', () => {
     backend.verify();
   });
 });
+
+describe('PlantService.water with a note', () => {
+  it('sends the note along with who watered', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const backend = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(PlantService).water(3, 'Dad', 'Soil was very dry').subscribe();
+
+    const req = backend.expectOne(`${environment.apiUrl}/plants/3/waterings`);
+    expect(req.request.body).toEqual({ wateredBy: 'Dad', notes: 'Soil was very dry' });
+    req.flush({});
+    backend.verify();
+  });
+});
