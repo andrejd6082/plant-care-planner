@@ -2,12 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Fertilisation, NewPlant, Page, Plant, Watering } from './plant';
+import { Fertilisation, NewPlant, Page, Plant, Summary, Watering } from './plant';
 
 @Injectable({ providedIn: 'root' })
 export class PlantService {
   private readonly http = inject(HttpClient);
   private readonly plantsUrl = `${environment.apiUrl}/plants`;
+  private readonly reportsUrl = `${environment.apiUrl}/reports`;
 
   // Loads all plants as a signal-based resource. The resource tracks
   // isLoading(), error() and value() for us, which the screens use for their
@@ -16,6 +17,17 @@ export class PlantService {
   // size=100: the API pages results (20 by default); a household has far fewer.
   plants() {
     return httpResource<Page<Plant>>(() => `${this.plantsUrl}?size=100`);
+  }
+
+  // Only the plants that need water, decided by the API's report
+  // (never watered, or the last watering is older than the plant's interval).
+  needsWatering() {
+    return httpResource<Page<Plant>>(() => `${this.reportsUrl}/needs-watering?size=100`);
+  }
+
+  // Household counts: plants, and waterings in the last 7 days.
+  summary() {
+    return httpResource<Summary>(() => `${this.reportsUrl}/summary`);
   }
 
   // One plant. Takes the id as a signal, so when the id changes (another

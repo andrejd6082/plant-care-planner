@@ -29,6 +29,12 @@ export interface Fertilisation {
   productUsed: string;
 }
 
+// GET /reports/summary: counts for the whole household.
+export interface Summary {
+  totalActivePlants: number;
+  wateringEventsLast7Days: number;
+}
+
 // The parts of a Spring Data page that the app uses.
 export interface Page<T> {
   content: T[];

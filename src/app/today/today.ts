@@ -23,13 +23,15 @@ export class Today {
   private readonly plantService = inject(PlantService);
   protected readonly household = inject(HouseholdService);
 
-  protected readonly plants = this.plantService.plants();
+  // The API's "needs watering" report already leaves out plants that are fine.
+  protected readonly plants = this.plantService.needsWatering();
+  protected readonly summary = this.plantService.summary();
   private readonly now = new Date();
 
-  // Only the plants the API says need water, most urgent first.
+  // Most urgent first: never watered, then the most days overdue.
   protected readonly thirsty = computed(() => {
     const list = this.plants.hasValue() ? this.plants.value().content : [];
-    return list.filter((p) => p.needsWatering).sort(byUrgency(this.now));
+    return [...list].sort(byUrgency(this.now));
   });
 
   // Keyed by plant id. A plant stays on screen after it is watered, with a
@@ -49,7 +51,10 @@ export class Today {
 
     this.setSave(plant.id, { kind: 'saving' });
     this.plantService.water(plant.id, who).subscribe({
-      next: () => this.setSave(plant.id, { kind: 'done', by: who }),
+      next: () => {
+        this.setSave(plant.id, { kind: 'done', by: who });
+        this.summary.reload(); // the 7-day count went up
+      },
       error: (err: HttpErrorResponse) =>
         this.setSave(plant.id, {
           kind: 'error',

@@ -1,5 +1,13 @@
 <h2>Today</h2>
 
+@if (summary.hasValue()) {
+  @let counts = summary.value();
+  <p class="summary">
+    {{ counts.totalActivePlants }} {{ counts.totalActivePlants === 1 ? 'plant' : 'plants' }} ·
+    {{ counts.wateringEventsLast7Days }} {{ counts.wateringEventsLast7Days === 1 ? 'watering' : 'waterings' }} in the last 7 days
+  </p>
+}
+
 <app-who-picker />
 
 @if (plants.isLoading() && !plants.hasValue()) {

@@ -6,7 +6,8 @@ import { Plant } from '../plants/plant';
 import { HouseholdService } from '../household/household.service';
 import { environment } from '../../environments/environment';
 
-const listUrl = `${environment.apiUrl}/plants?size=100`;
+const reportUrl = `${environment.apiUrl}/reports/needs-watering?size=100`;
+const summaryUrl = `${environment.apiUrl}/reports/summary`;
 
 function plant(overrides: Partial<Plant>): Plant {
   return {
@@ -32,7 +33,8 @@ describe('Today', () => {
   const button = () => page().querySelector<HTMLButtonElement>('li button')!;
 
   async function loadPlants(plants: Plant[]) {
-    backend.expectOne(listUrl).flush({ content: plants, totalElements: plants.length });
+    backend.expectOne(reportUrl).flush({ content: plants, totalElements: plants.length });
+    backend.expectOne(summaryUrl).flush({ totalActivePlants: 8, wateringEventsLast7Days: 5 });
     await fixture.whenStable();
   }
 
@@ -49,14 +51,22 @@ describe('Today', () => {
 
   afterEach(() => backend.verify());
 
-  it('shows only plants that need water', async () => {
-    await loadPlants([plant({ id: 1, name: 'Fern' }), plant({ id: 2, name: 'Cactus', needsWatering: false })]);
-    expect(text()).toContain('Fern');
-    expect(text()).not.toContain('Cactus');
+  it('shows the plants from the needs-watering report, most overdue first', async () => {
+    await loadPlants([
+      plant({ id: 1, name: 'Fern', lastWateredAt: '2026-12-01T08:00:00', recommendedDaysBetweenWater: 3 }),
+      plant({ id: 2, name: 'Cactus', lastWateredAt: null }),
+    ]);
+    const names = [...page().querySelectorAll('li h3')].map((h) => h.textContent);
+    expect(names).toEqual(['Cactus', 'Fern']);
+  });
+
+  it('shows the household summary', async () => {
+    await loadPlants([plant({})]);
+    expect(text()).toContain('8 plants · 5 waterings in the last 7 days');
   });
 
   it('says so when nothing needs water', async () => {
-    await loadPlants([plant({ needsWatering: false })]);
+    await loadPlants([]);
     expect(text()).toContain('Nothing needs water today');
   });
 
@@ -76,8 +86,11 @@ describe('Today', () => {
     expect(req.request.body).toEqual({ wateredBy: 'Mom' });
 
     req.flush({}, { status: 201, statusText: 'Created' });
+    TestBed.tick();
+    backend.expectOne(summaryUrl).flush({ totalActivePlants: 8, wateringEventsLast7Days: 6 });
     await fixture.whenStable();
     expect(text()).toContain('Watered by Mom');
+    expect(text()).toContain('6 waterings in the last 7 days');
   });
 
   it('explains the 24-hour rule when the API says 409', async () => {

@@ -1,5 +1,12 @@
 h2 {
+  margin: 0 0 0.25rem;
+}
+
+// The summary is extra information: while it loads or if it fails, it is
+// simply not shown, and the plant list below still works.
+.summary {
   margin: 0 0 1rem;
+  color: var(--muted);
 }
 
 .state {
