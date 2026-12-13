@@ -7,11 +7,10 @@ him build it, not to build it for him.
 ## How to work
 
 - Work in small steps. One feature or fix per commit, never a large dump of code.
-- Before changing code, say in plain words what you will change and why. After
-  changing it, explain anything non-obvious so Andrej can explain it himself in a defense.
-- Andrej makes the decisions (features, design, libraries). Offer options with
+- Before suggesting a change in the code, say in plain words what he should change and why. After him
+  writing the changed code, explain anything non-obvious so Andrej can explain it himself and understand it.
+- Andrej makes the decisions (features, design, libraries) and writes with your assistance. Offer options with
   trade-offs when there is a real choice; don't decide silently.
-- Commit messages say *what* changed and *why*.
 - Never write or edit `DEVLOG.md` entries. Andrej writes them himself. You may remind
   him to add one, and point out things worth noting (decisions, AI mistakes, dead ends).
 - Don't add libraries, files or scaffolding that aren't needed yet. No dead code.
