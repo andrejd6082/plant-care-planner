@@ -112,3 +112,34 @@ Template for each entry (a few bullet points is enough):
 **Got stuck on / how I got unstuck:**
 - The server took over 2.5 minutes to wake up this time. Before the demo I'll open the site a few minutes early.
 - Only one plant in the database, and it isn't due until Dec 15, so the Today page would be empty at the checkpoint. I need to add our real plants.
+
+
+## 2026-12-13
+**Worked on:**
+
+- The database had only the Monstera, so the Today page would have been empty at the checkpoint.
+- Added an Add plant page, then added 7 real plants through it.
+- Added fertilising (with history), moving to another room, and editing and deleting plants.
+- Compared every backend endpoint with the app and added what was missing:
+- watering notes
+- filtering by room and species
+- the "needs watering" report and the summary on Today
+
+**Decisions (and alternatives I rejected):**
+
+- An Add plant page in the app instead of adding plants through Swagger, so my parents can add plants too.
+- One form for both adding and editing (POST to add, PUT to edit), instead of two copies of the same form.
+- Today uses the backend's needs-watering report, so the rule is in one place, on the server.
+- The filter dropdowns use the full plant list, otherwise the options would shrink while filtering.
+- Delete asks first. The backend only soft-deletes, so the history stays in the database.
+- Past watering times wait for offline sync, because that's what they're for.
+
+**AI: where it helped, where it got things wrong, how I noticed:**
+
+- With AI I wrote the code for all of today's features, with tests.
+- A mistake: the fertilise form didn't submit, because the AI suggested using a single form control without a form group. The tests caught it before it was committed.
+- I checked the features myself on the live site.
+
+**Got stuck on / how I got unstuck:**
+
+- The first save hung on "Saving…" because the free server was waking up. Basil and Aloe were then saved in the same second. Clicking again would have made a duplicate plant.
