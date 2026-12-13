@@ -51,6 +51,12 @@ export class PlantService {
     return this.http.post(`${this.plantsUrl}/${plantId}/fertilisations`, { productUsed });
   }
 
+  // Moves a plant to another room. The API takes the room as a query
+  // parameter (PATCH /plants/{id}/room?room=...) and returns the plant.
+  moveRoom(plantId: number, room: string): Observable<Plant> {
+    return this.http.patch<Plant>(`${this.plantsUrl}/${plantId}/room`, null, { params: { room } });
+  }
+
   // Creates a plant. The API answers 201 with the saved plant (including its
   // new id), or 400 if a field is missing or the days are outside 1–365.
   add(plant: NewPlant): Observable<Plant> {

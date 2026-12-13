@@ -7,10 +7,11 @@ import { daysOverdue, nextWatering } from '../overdue';
 import { parseApiTime } from '../../core/api-time';
 import { Loading, LoadError } from '../../shared/load-states';
 import { FertiliseForm } from './fertilise-form';
+import { MoveRoomForm } from './move-room-form';
 
 @Component({
   selector: 'app-plant-detail',
-  imports: [DatePipe, RouterLink, Loading, LoadError, FertiliseForm],
+  imports: [DatePipe, RouterLink, Loading, LoadError, FertiliseForm, MoveRoomForm],
   templateUrl: './plant-detail.html',
   styleUrl: './plant-detail.scss',
 })

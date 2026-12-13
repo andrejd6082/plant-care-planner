@@ -135,4 +135,42 @@ describe('PlantDetail', () => {
     backend.expectNone(`${environment.apiUrl}/plants/1/fertilisations`);
     expect(text()).toContain('Enter which fertiliser you used.');
   });
+
+  it('moves the plant to another room and shows the new room', async () => {
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#room')!;
+    input.value = 'Bedroom';
+    input.dispatchEvent(new Event('input'));
+    (fixture.nativeElement as HTMLElement).querySelector('app-move-room-form form')!.dispatchEvent(new Event('submit'));
+
+    const patch = backend.expectOne(`${environment.apiUrl}/plants/1/room?room=Bedroom`);
+    expect(patch.request.method).toBe('PATCH');
+    patch.flush({ ...monstera, room: 'Bedroom' });
+    TestBed.tick();
+
+    backend.expectOne(plantUrl).flush({ ...monstera, room: 'Bedroom' });
+    await fixture.whenStable();
+    expect(text()).toContain('Bedroom');
+    expect(text()).not.toContain('Living Room');
+  });
+
+  it('does not move a plant to the room it is already in', async () => {
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#room')!;
+    input.value = 'living room';
+    input.dispatchEvent(new Event('input'));
+    (fixture.nativeElement as HTMLElement).querySelector('app-move-room-form form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    backend.expectNone((req) => req.url.endsWith('/room'));
+    expect(text()).toContain("It's already in Living Room.");
+  });
 });

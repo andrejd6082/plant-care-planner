@@ -55,3 +55,19 @@ describe('PlantService.fertilise', () => {
     backend.verify();
   });
 });
+
+describe('PlantService.moveRoom', () => {
+  it('patches the room as a query parameter', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const backend = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(PlantService).moveRoom(4, 'Living Room').subscribe();
+
+    const req = backend.expectOne(`${environment.apiUrl}/plants/4/room?room=Living%20Room`);
+    expect(req.request.method).toBe('PATCH');
+    req.flush({});
+    backend.verify();
+  });
+});

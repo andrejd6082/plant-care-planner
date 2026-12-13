@@ -34,6 +34,9 @@
     </dd>
   </dl>
 
+  <h3>Move to another room</h3>
+  <app-move-room-form [plantId]="p.id" [currentRoom]="p.room" (moved)="plant.reload()" />
+
   <h3>Watering history</h3>
   @if (history.isLoading() && !history.hasValue()) {
     <app-loading what="the history" />
