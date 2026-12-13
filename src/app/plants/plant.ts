@@ -27,3 +27,7 @@ export interface Page<T> {
   content: T[];
   totalElements: number;
 }
+
+// What the API needs to create a plant (PlantRequest in the backend).
+// The server fills in the id, createdAt and the watering fields.
+export type NewPlant = Pick<Plant, 'name' | 'species' | 'room' | 'recommendedDaysBetweenWater'>;

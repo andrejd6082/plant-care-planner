@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Page, Plant, Watering } from './plant';
+import { NewPlant, Page, Plant, Watering } from './plant';
 
 @Injectable({ providedIn: 'root' })
 export class PlantService {
@@ -36,5 +36,11 @@ export class PlantService {
   // The time is left out, so the server records "now".
   water(plantId: number, wateredBy: string): Observable<unknown> {
     return this.http.post(`${this.plantsUrl}/${plantId}/waterings`, { wateredBy });
+  }
+
+  // Creates a plant. The API answers 201 with the saved plant (including its
+  // new id), or 400 if a field is missing or the days are outside 1–365.
+  add(plant: NewPlant): Observable<Plant> {
+    return this.http.post<Plant>(this.plantsUrl, plant);
   }
 }
