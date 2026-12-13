@@ -3,10 +3,39 @@
   <a class="add" routerLink="/plants/new">+ Add plant</a>
 </div>
 
-@if (plants.isLoading() && !plants.hasValue()) {
+@if (rooms().length > 1 || speciesList().length > 1) {
+  <div class="filters" role="group" aria-label="Filter plants">
+    <label>
+      Room
+      <select [value]="room()" (change)="room.set($any($event.target).value)">
+        <option value="">All rooms</option>
+        @for (option of rooms(); track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Species
+      <select [value]="species()" (change)="species.set($any($event.target).value)">
+        <option value="">All species</option>
+        @for (option of speciesList(); track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+    @if (room() || species()) {
+      <button type="button" class="clear" (click)="clearFilters()">Clear filters</button>
+    }
+  </div>
+}
+
+@let list = plants();
+@if (list.isLoading() && !list.hasValue()) {
   <app-loading what="plants" />
-} @else if (plants.error()) {
-  <app-load-error what="the plants" (retry)="plants.reload()" />
+} @else if (list.error()) {
+  <app-load-error what="the plants" (retry)="list.reload()" />
+} @else if (sorted().length === 0 && (room() || species())) {
+  <p class="state">No plants match these filters.</p>
 } @else if (sorted().length === 0) {
   <p class="state">No plants yet. <a routerLink="/plants/new">Add your first plant</a>.</p>
 } @else {

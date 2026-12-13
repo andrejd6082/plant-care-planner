@@ -29,6 +29,12 @@ export interface Fertilisation {
   productUsed: string;
 }
 
+// Filters for GET /plants. The API matches them exactly.
+export interface PlantFilter {
+  room?: string;
+  species?: string;
+}
+
 // GET /reports/summary: counts for the whole household.
 export interface Summary {
   totalActivePlants: number;

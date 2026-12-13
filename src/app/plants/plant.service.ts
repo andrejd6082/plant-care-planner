@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Fertilisation, NewPlant, Page, Plant, Summary, Watering } from './plant';
+import { Fertilisation, NewPlant, Page, Plant, PlantFilter, Summary, Watering } from './plant';
 
 @Injectable({ providedIn: 'root' })
 export class PlantService {
@@ -15,8 +15,21 @@ export class PlantService {
   // loading, error and empty states. Must be called from a component's
   // constructor or field initialiser (an injection context).
   // size=100: the API pages results (20 by default); a household has far fewer.
-  plants() {
-    return httpResource<Page<Plant>>(() => `${this.plantsUrl}?size=100`);
+  //
+  // With a filter, the API returns only plants in that room and/or of that
+  // species. If the filter signal gives undefined, no request is made
+  // (httpResource skips a request when its URL function returns undefined).
+  plants(filter?: () => PlantFilter | undefined) {
+    return httpResource<Page<Plant>>(() => {
+      const params: Record<string, string | number> = { size: 100 };
+      if (filter) {
+        const current = filter();
+        if (!current) return undefined;
+        if (current.room) params['room'] = current.room;
+        if (current.species) params['species'] = current.species;
+      }
+      return { url: this.plantsUrl, params };
+    });
   }
 
   // Only the plants that need water, decided by the API's report
