@@ -1,7 +1,7 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { PlantService } from '../plant.service';
 import { daysOverdue, nextWatering } from '../overdue';
 import { parseApiTime } from '../../core/api-time';
@@ -21,6 +21,7 @@ export class PlantDetail {
   private readonly plantId = computed(() => Number(this.id()));
 
   private readonly plantService = inject(PlantService);
+  private readonly router = inject(Router);
   protected readonly plant = this.plantService.plant(this.plantId);
   protected readonly history = this.plantService.waterings(this.plantId);
   protected readonly fertilisings = this.plantService.fertilisations(this.plantId);
@@ -46,6 +47,24 @@ export class PlantDetail {
   protected fertilised(): void {
     this.plant.reload();
     this.fertilisings.reload();
+  }
+
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal(false);
+
+  // Asks first, because a deleted plant is gone from the app. (The API only
+  // soft-deletes, so the data could still be restored in the database.)
+  protected remove(name: string): void {
+    if (!confirm(`Delete ${name}? It will disappear from the app.`)) return;
+    this.deleting.set(true);
+    this.deleteError.set(false);
+    this.plantService.remove(this.plantId()).subscribe({
+      next: () => this.router.navigate(['/plants']),
+      error: () => {
+        this.deleting.set(false);
+        this.deleteError.set(true);
+      },
+    });
   }
 
   protected readonly parseApiTime = parseApiTime;

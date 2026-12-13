@@ -8,7 +8,18 @@
   <app-load-error what="the plant" (retry)="plant.reload(); history.reload(); fertilisings.reload()" />
 } @else if (plant.hasValue()) {
   @let p = plant.value();
-  <h2>{{ p.name }}</h2>
+  <div class="title">
+    <h2>{{ p.name }}</h2>
+    <div class="actions">
+      <a class="button-link" [routerLink]="['/plants', p.id, 'edit']">Edit</a>
+      <button type="button" class="danger" [disabled]="deleting()" (click)="remove(p.name)">
+        {{ deleting() ? 'Deleting…' : 'Delete' }}
+      </button>
+    </div>
+  </div>
+  @if (deleteError()) {
+    <p class="delete-error" role="alert">Couldn't delete the plant. Check your connection and try again.</p>
+  }
   @if (status()) {
     <p class="badge">{{ status() }}</p>
   }

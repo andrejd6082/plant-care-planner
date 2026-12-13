@@ -19,6 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('./plants/plant-form/plant-form').then((m) => m.PlantForm),
   },
   {
+    path: 'plants/:id/edit',
+    title: 'Edit plant · Plant Care Planner',
+    loadComponent: () => import('./plants/plant-form/plant-form').then((m) => m.PlantForm),
+  },
+  {
     path: 'plants/:id',
     title: 'Plant · Plant Care Planner',
     loadComponent: () => import('./plants/plant-detail/plant-detail').then((m) => m.PlantDetail),

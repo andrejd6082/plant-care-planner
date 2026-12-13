@@ -49,3 +49,10 @@ button:disabled {
   opacity: 0.6;
   cursor: default;
 }
+
+.state {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+}

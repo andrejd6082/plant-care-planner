@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { PlantDetail } from './plant-detail';
 import { Plant } from '../plant';
 import { environment } from '../../../environments/environment';
@@ -172,5 +172,44 @@ describe('PlantDetail', () => {
 
     backend.expectNone((req) => req.url.endsWith('/room'));
     expect(text()).toContain("It's already in Living Room.");
+  });
+
+  it('deletes the plant after asking, then goes back to all plants', async () => {
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.danger')!.click();
+
+    expect(confirm).toHaveBeenCalledWith('Delete Monstera? It will disappear from the app.');
+    const del = backend.expectOne(plantUrl);
+    expect(del.request.method).toBe('DELETE');
+    del.flush(null, { status: 204, statusText: 'No Content' });
+    expect(navigate).toHaveBeenCalledWith(['/plants']);
+  });
+
+  it('does not delete when the user cancels', async () => {
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.danger')!.click();
+
+    backend.expectNone(plantUrl);
+  });
+
+  it('links to the edit page', async () => {
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+
+    const edit = (fixture.nativeElement as HTMLElement).querySelector('a.button-link')!;
+    expect(edit.getAttribute('href')).toBe('/plants/1/edit');
   });
 });

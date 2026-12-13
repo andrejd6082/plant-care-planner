@@ -71,3 +71,24 @@ describe('PlantService.moveRoom', () => {
     backend.verify();
   });
 });
+
+describe('PlantService.update and remove', () => {
+  it('puts all fields to /plants/{id}, and deletes with DELETE', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const backend = TestBed.inject(HttpTestingController);
+    const service = TestBed.inject(PlantService);
+    const plant = { name: 'Fern', species: 'Boston fern', room: 'Bathroom', recommendedDaysBetweenWater: 4 };
+
+    service.update(5, plant).subscribe();
+    const put = backend.expectOne(`${environment.apiUrl}/plants/5`);
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual(plant);
+    put.flush({});
+
+    service.remove(5).subscribe();
+    expect(backend.expectOne(`${environment.apiUrl}/plants/5`).request.method).toBe('DELETE');
+    backend.verify();
+  });
+});

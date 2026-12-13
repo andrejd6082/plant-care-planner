@@ -51,6 +51,23 @@ export class PlantService {
     return this.http.post(`${this.plantsUrl}/${plantId}/fertilisations`, { productUsed });
   }
 
+  // One plant, loaded once (for the edit form, which copies it into its fields).
+  get(id: number): Observable<Plant> {
+    return this.http.get<Plant>(`${this.plantsUrl}/${id}`);
+  }
+
+  // Saves changed details of a plant. PUT replaces all four fields, so the
+  // form always sends all of them. Watering history is not touched.
+  update(id: number, plant: NewPlant): Observable<Plant> {
+    return this.http.put<Plant>(`${this.plantsUrl}/${id}`, plant);
+  }
+
+  // Removes a plant. The API soft-deletes it: it disappears from the app,
+  // but its row and history stay in the database.
+  remove(id: number): Observable<unknown> {
+    return this.http.delete(`${this.plantsUrl}/${id}`);
+  }
+
   // Moves a plant to another room. The API takes the room as a query
   // parameter (PATCH /plants/{id}/room?room=...) and returns the plant.
   moveRoom(plantId: number, room: string): Observable<Plant> {

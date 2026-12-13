@@ -92,3 +92,55 @@ describe('PlantForm', () => {
     expect(el().querySelector('button')!.disabled).toBe(false);
   });
 });
+
+describe('PlantForm when editing', () => {
+  let fixture: ComponentFixture<PlantForm>;
+  let backend: HttpTestingController;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const field = (id: string) => el().querySelector<HTMLInputElement>(`#${id}`)!;
+  const plantUrl = `${environment.apiUrl}/plants/2`;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [PlantForm],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(PlantForm);
+    fixture.componentRef.setInput('id', '2');
+    fixture.detectChanges();
+  });
+
+  afterEach(() => backend.verify());
+
+  it('fills the form with the plant and saves the changes with PUT', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    backend.expectOne(plantUrl).flush({
+      id: 2, name: 'Kitchen Basil', species: 'Basil', room: 'Kitchen', recommendedDaysBetweenWater: 2,
+      lastWateredAt: null, lastWateredBy: null, lastFertilisedAt: null, createdAt: '2026-12-13T12:48:22', needsWatering: true,
+    });
+    await fixture.whenStable();
+
+    expect(el().textContent).toContain('Edit plant');
+    expect(field('name').value).toBe('Kitchen Basil');
+    expect(field('days').value).toBe('2');
+
+    field('days').value = '3';
+    field('days').dispatchEvent(new Event('input'));
+    el().querySelector('form')!.dispatchEvent(new Event('submit'));
+
+    const put = backend.expectOne(plantUrl);
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ name: 'Kitchen Basil', species: 'Basil', room: 'Kitchen', recommendedDaysBetweenWater: 3 });
+    put.flush({ id: 2 });
+    expect(navigate).toHaveBeenCalledWith(['/plants', 2]);
+  });
+
+  it('says so when the plant to edit does not exist', async () => {
+    backend.expectOne(plantUrl).flush({ error: 'Plant not found' }, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    expect(el().textContent).toContain("This plant doesn't exist");
+    expect(el().querySelector('form')).toBeNull();
+  });
+});
