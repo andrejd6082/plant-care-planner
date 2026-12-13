@@ -38,3 +38,20 @@ describe('PlantService.add', () => {
     backend.verify();
   });
 });
+
+describe('PlantService.fertilise', () => {
+  it('posts the product used to the plant\'s fertilisations', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const backend = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(PlantService).fertilise(2, 'Liquid fertiliser').subscribe();
+
+    const req = backend.expectOne(`${environment.apiUrl}/plants/2/fertilisations`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ productUsed: 'Liquid fertiliser' });
+    req.flush({});
+    backend.verify();
+  });
+});

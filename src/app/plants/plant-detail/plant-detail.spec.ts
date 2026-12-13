@@ -8,6 +8,8 @@ import { environment } from '../../../environments/environment';
 
 const plantUrl = `${environment.apiUrl}/plants/1`;
 const historyUrl = `${environment.apiUrl}/plants/1/waterings?size=50&sort=wateredAt,desc`;
+const fertilisingsUrl = `${environment.apiUrl}/plants/1/fertilisations?size=50&sort=fertilisedAt,desc`;
+const empty = { content: [], totalElements: 0 };
 
 const monstera: Plant = {
   id: 1,
@@ -49,6 +51,7 @@ describe('PlantDetail', () => {
       ],
       totalElements: 2,
     });
+    backend.expectOne(fertilisingsUrl).flush(empty);
     await fixture.whenStable();
 
     expect(text()).toContain('Monstera');
@@ -62,7 +65,8 @@ describe('PlantDetail', () => {
 
   it('says when a plant was never watered', async () => {
     backend.expectOne(plantUrl).flush({ ...monstera, lastWateredAt: null, needsWatering: true });
-    backend.expectOne(historyUrl).flush({ content: [], totalElements: 0 });
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
     await fixture.whenStable();
 
     expect(text()).toContain('Never watered');
@@ -72,6 +76,7 @@ describe('PlantDetail', () => {
   it('tells a missing plant apart from a connection problem', async () => {
     backend.expectOne(plantUrl).flush({ error: 'Plant not found' }, { status: 404, statusText: 'Not Found' });
     backend.expectOne(historyUrl).flush({ error: 'Plant not found' }, { status: 404, statusText: 'Not Found' });
+    backend.expectOne(fertilisingsUrl).flush({ error: 'Plant not found' }, { status: 404, statusText: 'Not Found' });
     await fixture.whenStable();
 
     expect(text()).toContain("This plant doesn't exist");
@@ -81,9 +86,53 @@ describe('PlantDetail', () => {
   it('offers to try again when the server cannot be reached', async () => {
     backend.expectOne(plantUrl).flush('down', { status: 503, statusText: 'Unavailable' });
     backend.expectOne(historyUrl).flush('down', { status: 503, statusText: 'Unavailable' });
+    backend.expectOne(fertilisingsUrl).flush('down', { status: 503, statusText: 'Unavailable' });
     await fixture.whenStable();
 
     expect(text()).toContain("Couldn't load the plant");
     expect(text()).toContain('Try again');
+  });
+
+  it('logs a fertilising, then reloads the plant and the fertilising history', async () => {
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+    expect(text()).toContain('Not fertilised yet');
+
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#product')!;
+    input.value = ' Liquid houseplant food ';
+    input.dispatchEvent(new Event('input'));
+    (fixture.nativeElement as HTMLElement).querySelector('app-fertilise-form form')!.dispatchEvent(new Event('submit'));
+
+    const post = backend.expectOne(`${environment.apiUrl}/plants/1/fertilisations`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ productUsed: 'Liquid houseplant food' });
+    post.flush({ id: 5, fertilisedAt: '2026-12-13T13:00:00', productUsed: 'Liquid houseplant food' });
+    TestBed.tick();
+
+    backend.expectOne(plantUrl).flush({ ...monstera, lastFertilisedAt: '2026-12-13T13:00:00' });
+    backend.expectOne(fertilisingsUrl).flush({
+      content: [{ id: 5, fertilisedAt: '2026-12-13T13:00:00', productUsed: 'Liquid houseplant food' }],
+      totalElements: 1,
+    });
+    await fixture.whenStable();
+
+    expect(text()).toContain('13 Dec 2026');
+    expect(text()).toContain('Liquid houseplant food');
+    expect(input.value).toBe('');
+  });
+
+  it('does not send a fertilising without the product', async () => {
+    backend.expectOne(plantUrl).flush(monstera);
+    backend.expectOne(historyUrl).flush(empty);
+    backend.expectOne(fertilisingsUrl).flush(empty);
+    await fixture.whenStable();
+
+    (fixture.nativeElement as HTMLElement).querySelector('app-fertilise-form form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    backend.expectNone(`${environment.apiUrl}/plants/1/fertilisations`);
+    expect(text()).toContain('Enter which fertiliser you used.');
   });
 });

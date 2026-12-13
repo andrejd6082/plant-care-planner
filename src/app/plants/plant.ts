@@ -22,6 +22,13 @@ export interface Watering {
   notes: string | null;
 }
 
+// One entry in a plant's fertilising history (FertilisationEvent in the backend).
+export interface Fertilisation {
+  id: number;
+  fertilisedAt: string;
+  productUsed: string;
+}
+
 // The parts of a Spring Data page that the app uses.
 export interface Page<T> {
   content: T[];

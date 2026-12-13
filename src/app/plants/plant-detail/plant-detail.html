@@ -5,7 +5,7 @@
 } @else if (notFound()) {
   <p class="state" role="alert">This plant doesn't exist, or it was removed.</p>
 } @else if (plant.error()) {
-  <app-load-error what="the plant" (retry)="plant.reload(); history.reload()" />
+  <app-load-error what="the plant" (retry)="plant.reload(); history.reload(); fertilisings.reload()" />
 } @else if (plant.hasValue()) {
   @let p = plant.value();
   <h2>{{ p.name }}</h2>
@@ -52,6 +52,27 @@
           @if (watering.notes) {
             <span class="notes">{{ watering.notes }}</span>
           }
+        </li>
+      }
+    </ol>
+  }
+
+  <h3>Fertilising</h3>
+  <app-fertilise-form [plantId]="p.id" (saved)="fertilised()" />
+  @if (fertilisings.isLoading() && !fertilisings.hasValue()) {
+    <app-loading what="the fertilising history" />
+  } @else if (fertilisings.error()) {
+    <app-load-error what="the fertilising history" (retry)="fertilisings.reload()" />
+  } @else if (fertilisings.hasValue() && fertilisings.value().content.length === 0) {
+    <p class="state">Not fertilised yet.</p>
+  } @else if (fertilisings.hasValue()) {
+    <ol class="history">
+      @for (fertilising of fertilisings.value().content; track fertilising.id) {
+        <li>
+          <time [attr.datetime]="parseApiTime(fertilising.fertilisedAt).toISOString()">
+            {{ parseApiTime(fertilising.fertilisedAt) | date: 'EEE d MMM y, HH:mm' }}
+          </time>
+          <span class="by">{{ fertilising.productUsed }}</span>
         </li>
       }
     </ol>

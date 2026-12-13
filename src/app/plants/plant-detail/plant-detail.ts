@@ -6,10 +6,11 @@ import { PlantService } from '../plant.service';
 import { daysOverdue, nextWatering } from '../overdue';
 import { parseApiTime } from '../../core/api-time';
 import { Loading, LoadError } from '../../shared/load-states';
+import { FertiliseForm } from './fertilise-form';
 
 @Component({
   selector: 'app-plant-detail',
-  imports: [DatePipe, RouterLink, Loading, LoadError],
+  imports: [DatePipe, RouterLink, Loading, LoadError, FertiliseForm],
   templateUrl: './plant-detail.html',
   styleUrl: './plant-detail.scss',
 })
@@ -21,6 +22,7 @@ export class PlantDetail {
   private readonly plantService = inject(PlantService);
   protected readonly plant = this.plantService.plant(this.plantId);
   protected readonly history = this.plantService.waterings(this.plantId);
+  protected readonly fertilisings = this.plantService.fertilisations(this.plantId);
 
   // A 404 is not a broken connection: the plant does not exist (or was deleted).
   protected readonly notFound = computed(
@@ -38,6 +40,12 @@ export class PlantDetail {
   });
 
   protected readonly next = computed(() => (this.plant.hasValue() ? nextWatering(this.plant.value()) : null));
+
+  // After a fertilising is saved: "Last fertilised" and the history change.
+  protected fertilised(): void {
+    this.plant.reload();
+    this.fertilisings.reload();
+  }
 
   protected readonly parseApiTime = parseApiTime;
 }

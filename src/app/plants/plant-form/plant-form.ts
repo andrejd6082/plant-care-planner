@@ -3,9 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { PlantService } from '../plant.service';
-
-// Like the API's @NotBlank: spaces alone don't count as a value.
-const notBlank = Validators.pattern(/\S/);
+import { notBlank } from '../../shared/validators';
 
 @Component({
   selector: 'app-plant-form',
