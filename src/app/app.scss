@@ -1,3 +1,10 @@
+// Full height, so the sync bar sits at the bottom on short pages too.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 header {
   display: flex;
   flex-wrap: wrap;
@@ -31,6 +38,9 @@ nav a {
 }
 
 main {
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 60rem;
   margin: 0 auto;
   padding: 1rem;

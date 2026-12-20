@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { PlantDetail } from './plant-detail';
 import { Plant } from '../plant';
 import { environment } from '../../../environments/environment';
+import { WateringQueue } from '../../sync/watering-queue';
 import { HouseholdService } from '../../household/household.service';
 
 const plantUrl = `${environment.apiUrl}/plants/1`;
@@ -34,7 +35,12 @@ describe('PlantDetail', () => {
     localStorage.clear(); // nobody picked in "Who is watering?"
     TestBed.configureTestingModule({
       imports: [PlantDetail],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: WateringQueue, useValue: { add: async () => {}, remove: async () => {} } },
+      ],
     });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PlantDetail);
@@ -227,12 +233,16 @@ describe('PlantDetail', () => {
     input.dispatchEvent(new Event('input'));
     (fixture.nativeElement as HTMLElement).querySelector('app-water-form form')!.dispatchEvent(new Event('submit'));
 
-    const post = backend.expectOne(`${environment.apiUrl}/plants/1/waterings`);
-    expect(post.request.body).toEqual({ wateredBy: 'Mom', notes: 'Leaves looked dry' });
+    // The watering is stored on the device first, so the request follows a moment later.
+    const post = await vi.waitFor(() => backend.expectOne(`${environment.apiUrl}/plants/1/waterings`));
+    expect(post.request.body).toEqual({
+      wateredBy: 'Mom',
+      wateredAt: expect.stringMatching(/Z$/),
+      notes: 'Leaves looked dry',
+    });
     post.flush({}, { status: 201, statusText: 'Created' });
-    TestBed.tick();
 
-    backend.expectOne(plantUrl).flush(monstera);
+    (await vi.waitFor(() => backend.expectOne(plantUrl))).flush(monstera);
     backend.expectOne(historyUrl).flush({
       content: [{ id: 9, wateredAt: '2026-12-13T13:00:00', wateredBy: 'Mom', notes: 'Leaves looked dry' }],
       totalElements: 1,

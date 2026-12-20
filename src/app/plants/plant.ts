@@ -22,6 +22,13 @@ export interface Watering {
   notes: string | null;
 }
 
+// What the app sends to log a watering (WateringRequest in the backend).
+export interface NewWatering {
+  wateredBy: string;
+  wateredAt: string; // ISO time in UTC
+  notes?: string;
+}
+
 // One entry in a plant's fertilising history (FertilisationEvent in the backend).
 export interface Fertilisation {
   id: number;

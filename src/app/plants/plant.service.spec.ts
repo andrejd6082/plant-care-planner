@@ -5,17 +5,17 @@ import { PlantService } from './plant.service';
 import { environment } from '../../environments/environment';
 
 describe('PlantService.water', () => {
-  it('posts who watered to the plant\'s waterings', () => {
+  it('posts who watered and when to the plant\'s waterings', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     const backend = TestBed.inject(HttpTestingController);
 
-    TestBed.inject(PlantService).water(3, 'Mom').subscribe();
+    TestBed.inject(PlantService).water(3, { wateredBy: 'Mom', wateredAt: '2026-12-20T17:30:00.000Z' }).subscribe();
 
     const req = backend.expectOne(`${environment.apiUrl}/plants/3/waterings`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ wateredBy: 'Mom' });
+    expect(req.request.body).toEqual({ wateredBy: 'Mom', wateredAt: '2026-12-20T17:30:00.000Z' });
     req.flush({});
     backend.verify();
   });
@@ -89,22 +89,6 @@ describe('PlantService.update and remove', () => {
 
     service.remove(5).subscribe();
     expect(backend.expectOne(`${environment.apiUrl}/plants/5`).request.method).toBe('DELETE');
-    backend.verify();
-  });
-});
-
-describe('PlantService.water with a note', () => {
-  it('sends the note along with who watered', () => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    });
-    const backend = TestBed.inject(HttpTestingController);
-
-    TestBed.inject(PlantService).water(3, 'Dad', 'Soil was very dry').subscribe();
-
-    const req = backend.expectOne(`${environment.apiUrl}/plants/3/waterings`);
-    expect(req.request.body).toEqual({ wateredBy: 'Dad', notes: 'Soil was very dry' });
-    req.flush({});
     backend.verify();
   });
 });

@@ -71,13 +71,31 @@ button {
   font-weight: 600;
 }
 
+.waiting-note {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.saved-note {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--warning);
+  border-radius: 0.5rem;
+  background: var(--surface);
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    margin-top: 0.5rem;
+  }
+}
+
 .message {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--danger);
   font-size: 0.9rem;
-
-  &:empty {
-    display: none;
-  }
 }

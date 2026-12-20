@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Fertilisation, NewPlant, Page, Plant, PlantFilter, Summary, Watering } from './plant';
+import { Fertilisation, NewPlant, NewWatering, Page, Plant, PlantFilter, Summary, Watering } from './plant';
 
 @Injectable({ providedIn: 'root' })
 export class PlantService {
@@ -64,12 +64,18 @@ export class PlantService {
   }
 
   // Logs a watering. httpResource is for loading data, so changes go through
-  // HttpClient. The API answers 409 if the plant was watered in the last 24 hours.
-  // The time is left out, so the server records "now". A note is optional and
-  // only sent when there is one.
-  water(plantId: number, wateredBy: string, notes?: string): Observable<unknown> {
-    const body = notes ? { wateredBy, notes } : { wateredBy };
-    return this.http.post(`${this.plantsUrl}/${plantId}/waterings`, body);
+  // HttpClient. The API answers 409 if there is another watering within 24 hours
+  // of wateredAt. Screens don't call this themselves: they use WateringSync,
+  // which also works when the API can't be reached.
+  water(plantId: number, watering: NewWatering): Observable<unknown> {
+    return this.http.post(`${this.plantsUrl}/${plantId}/waterings`, watering);
+  }
+
+  // The newest waterings of a plant, loaded once.
+  recentWaterings(plantId: number): Observable<Page<Watering>> {
+    return this.http.get<Page<Watering>>(
+      `${this.plantsUrl}/${plantId}/waterings?size=50&sort=wateredAt,desc`,
+    );
   }
 
   // Logs a fertilising. The API needs the product used; the time is left

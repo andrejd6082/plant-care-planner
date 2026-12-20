@@ -1,9 +1,8 @@
-import { Component, inject, input, output, signal } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { PlantService } from '../plant.service';
 import { HouseholdService } from '../../household/household.service';
 import { WhoPicker } from '../../household/who-picker';
+import { WateringSync } from '../../sync/watering-sync';
 
 // Log a watering from the plant page, with an optional note
 // ("leaves were yellow"). Today has the quick one-tap version without notes.
@@ -17,15 +16,15 @@ import { WhoPicker } from '../../household/who-picker';
       <div class="row">
         <input id="notes" formControlName="notes" autocomplete="off" maxlength="255"
           placeholder="e.g. Leaves looked dry" aria-describedby="water-message" />
-        <button type="submit" [disabled]="!household.current() || saving()">
-          {{ saving() ? 'Saving…' : 'Watered' }}
-        </button>
+        <button type="submit" [disabled]="!household.current() || waiting()">Watered</button>
       </div>
       <p id="water-message" class="message" role="status">
         @if (!household.current()) {
           <span class="hint">Pick who is watering first.</span>
-        } @else {
-          {{ error() }}
+        } @else if (waiting()) {
+          <span class="hint">Saved on this device. It is sent as soon as the server answers.</span>
+        } @else if (entry()?.status === 'refused') {
+          {{ entry()?.problem }}
         }
       </p>
     </form>
@@ -34,36 +33,39 @@ import { WhoPicker } from '../../household/who-picker';
 })
 export class WaterForm {
   readonly plantId = input.required<number>();
+  readonly plantName = input.required<string>();
   readonly saved = output<void>();
 
-  private readonly plantService = inject(PlantService);
+  private readonly sync = inject(WateringSync);
   protected readonly household = inject(HouseholdService);
   // 255: the size of the notes column in the database.
   protected readonly form = inject(NonNullableFormBuilder).group({
     notes: ['', Validators.maxLength(255)],
   });
-  protected readonly saving = signal(false);
-  protected readonly error = signal('');
+
+  // What happened to the last watering logged on this device.
+  protected readonly entry = computed(() => this.sync.latestFor(this.plantId()));
+  protected readonly waiting = computed(() => this.entry()?.status === 'waiting');
+
+  constructor() {
+    // Tells the page to reload when a watering changes from waiting to sent.
+    let wasWaiting = false;
+    effect(() => {
+      const status = this.entry()?.status;
+      if (wasWaiting && status === 'sent') untracked(() => this.saved.emit());
+      wasWaiting = status === 'waiting';
+    });
+  }
 
   protected save(): void {
     const who = this.household.current();
-    if (!who || this.form.invalid) return;
-    this.saving.set(true);
-    this.error.set('');
-    this.plantService.water(this.plantId(), who, this.form.controls.notes.value.trim()).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.form.reset();
-        this.saved.emit();
-      },
-      error: (err: HttpErrorResponse) => {
-        this.saving.set(false);
-        this.error.set(
-          err.status === 409
-            ? 'Already watered in the last 24 hours.'
-            : "Couldn't save. Check your connection and try again.",
-        );
-      },
+    if (!who || this.waiting() || this.form.invalid) return;
+    void this.sync.log({
+      plantId: this.plantId(),
+      plantName: this.plantName(),
+      wateredBy: who,
+      notes: this.form.controls.notes.value.trim() || undefined,
     });
+    this.form.reset();
   }
 }

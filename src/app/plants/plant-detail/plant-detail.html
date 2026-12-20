@@ -46,7 +46,7 @@
   </dl>
 
   <h3>Watering</h3>
-  <app-water-form [plantId]="p.id" (saved)="watered()" />
+  <app-water-form [plantId]="p.id" [plantName]="p.name" (saved)="watered()" />
   @if (history.isLoading() && !history.hasValue()) {
     <app-loading what="the history" />
   } @else if (history.error()) {

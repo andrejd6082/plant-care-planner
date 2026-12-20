@@ -1,42 +1,58 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { PlantService } from '../plants/plant.service';
 import { Plant } from '../plants/plant';
 import { byUrgency, daysOverdue } from '../plants/overdue';
 import { HouseholdService } from '../household/household.service';
 import { WhoPicker } from '../household/who-picker';
 import { Loading, LoadError } from '../shared/load-states';
-
-// What happened to the last "Watered" tap for one plant.
-type SaveState =
-  | { kind: 'saving' }
-  | { kind: 'done'; by: string }
-  | { kind: 'error'; message: string };
+import { WateringSync } from '../sync/watering-sync';
+import { loadSavedList, saveList } from './saved-list';
 
 @Component({
   selector: 'app-today',
-  imports: [WhoPicker, Loading, LoadError],
+  imports: [DatePipe, WhoPicker, Loading, LoadError],
   templateUrl: './today.html',
   styleUrl: './today.scss',
 })
 export class Today {
   private readonly plantService = inject(PlantService);
   protected readonly household = inject(HouseholdService);
+  protected readonly sync = inject(WateringSync);
 
   // The API's "needs watering" report already leaves out plants that are fine.
   protected readonly plants = this.plantService.needsWatering();
   protected readonly summary = this.plantService.summary();
   private readonly now = new Date();
 
+  // The list from the last visit, shown while the API can't give a new one.
+  protected readonly saved = loadSavedList();
+
   // Most urgent first: never watered, then the most days overdue.
   protected readonly thirsty = computed(() => {
-    const list = this.plants.hasValue() ? this.plants.value().content : [];
+    const list = this.plants.hasValue() ? this.plants.value().content : (this.saved?.plants ?? []);
     return [...list].sort(byUrgency(this.now));
   });
 
-  // Keyed by plant id. A plant stays on screen after it is watered, with a
-  // confirmation, instead of disappearing under the user's finger.
-  protected readonly saves = signal<Record<number, SaveState>>({});
+  constructor() {
+    // Without the plants watered since, so they aren't offered again next time.
+    effect(() => {
+      if (!this.plants.hasValue()) return;
+      const list = this.plants.value().content;
+      saveList(list.filter((p) => this.sync.latestFor(p.id)?.status !== 'sent'));
+    });
+
+    // A watering reached the API: the 7-day count went up. If the list had
+    // failed to load, the server is back, so load it too. Otherwise the list
+    // stays, so a plant doesn't disappear under the user's finger.
+    effect(() => {
+      if (this.sync.sentCount() === 0) return;
+      untracked(() => {
+        this.summary.reload();
+        if (this.plants.error()) this.plants.reload();
+      });
+    });
+  }
 
   protected overdueText(plant: Plant): string {
     const days = daysOverdue(plant, this.now);
@@ -48,25 +64,6 @@ export class Today {
   protected water(plant: Plant): void {
     const who = this.household.current();
     if (!who) return;
-
-    this.setSave(plant.id, { kind: 'saving' });
-    this.plantService.water(plant.id, who).subscribe({
-      next: () => {
-        this.setSave(plant.id, { kind: 'done', by: who });
-        this.summary.reload(); // the 7-day count went up
-      },
-      error: (err: HttpErrorResponse) =>
-        this.setSave(plant.id, {
-          kind: 'error',
-          message:
-            err.status === 409
-              ? 'Already watered in the last 24 hours.'
-              : "Couldn't save. Check your connection and try again.",
-        }),
-    });
-  }
-
-  private setSave(plantId: number, state: SaveState): void {
-    this.saves.update((all) => ({ ...all, [plantId]: state }));
+    void this.sync.log({ plantId: plant.id, plantName: plant.name, wateredBy: who });
   }
 }

@@ -10,43 +10,55 @@
 
 <app-who-picker />
 
-@if (plants.isLoading() && !plants.hasValue()) {
+@if (saved && !plants.hasValue()) {
+  <div class="saved-note" role="status">
+    <p>
+      @if (plants.isLoading()) {
+        Waking up the server, which can take 2–3 minutes.
+      } @else {
+        Can't reach the server.
+      }
+      This is the list from {{ saved.savedAt | date: 'd MMM, HH:mm' }}. You can still log waterings.
+    </p>
+    @if (plants.error()) {
+      <button type="button" (click)="plants.reload()">Try again</button>
+    }
+  </div>
+} @else if (plants.isLoading() && !plants.hasValue()) {
   <app-loading what="plants" />
 } @else if (plants.error()) {
   <app-load-error what="the plants" (retry)="plants.reload()" />
 } @else if (thirsty().length === 0) {
   <p class="state">Nothing needs water today.</p>
-} @else {
+}
+
+@if (thirsty().length > 0) {
   @if (!household.current()) {
     <p class="hint">Pick who is watering to log a watering.</p>
   }
   <ul class="plants">
     @for (plant of thirsty(); track plant.id) {
-      @let save = saves()[plant.id];
-      <li class="plant" [class.done]="save?.kind === 'done'">
+      @let entry = sync.latestFor(plant.id);
+      <li class="plant" [class.done]="entry?.status === 'sent'">
         <div class="info">
           <h3>{{ plant.name }}</h3>
           <p class="meta">{{ plant.room }} · {{ overdueText(plant) }}</p>
         </div>
 
-        @if (save?.kind === 'done') {
-          <p class="done-note">✓ Watered by {{ save.by }}</p>
+        @if (entry?.status === 'sent') {
+          <p class="done-note">✓ Watered by {{ entry.wateredBy }}</p>
+        } @else if (entry?.status === 'waiting') {
+          <p class="waiting-note">Saved on this device</p>
         } @else {
-          <button
-            type="button"
-            [disabled]="!household.current() || save?.kind === 'saving'"
-            (click)="water(plant)"
-          >
-            {{ save?.kind === 'saving' ? 'Saving…' : 'Watered' }}
+          <button type="button" [disabled]="!household.current()" (click)="water(plant)">
+            Watered
             <span class="visually-hidden">{{ plant.name }}</span>
           </button>
         }
 
-        <p class="message" role="status">
-          @if (save?.kind === 'error') {
-            {{ save.message }}
-          }
-        </p>
+        @if (entry?.status === 'refused') {
+          <p class="message" role="status">{{ entry.problem }}</p>
+        }
       </li>
     }
   </ul>
