@@ -1,0 +1,54 @@
+<h2>Rooms</h2>
+
+@if (plants.isLoading() && !plants.hasValue()) {
+  <app-loading what="plants" />
+} @else if (plants.error()) {
+  <app-load-error what="the plants" (retry)="plants.reload()" />
+} @else if (rooms().length === 0) {
+  <p class="state">No plants yet. <a routerLink="/plants/new">Add your first plant</a>.</p>
+} @else {
+  <p class="hint">Drag a plant by its name to another room, or choose the room on its card.</p>
+  <p class="message" role="status" [class.failed]="failed()">{{ message() }}</p>
+
+  <div class="board" cdkDropListGroup>
+    @for (column of columns(); track column.room) {
+      <section class="column" [attr.aria-label]="column.room">
+        <h3>{{ column.room }} <span class="count">{{ column.plants.length }}</span></h3>
+        <ul
+          cdkDropList
+          [cdkDropListData]="column.room"
+          cdkDropListSortingDisabled
+          (cdkDropListDropped)="drop($event)"
+        >
+          @for (plant of column.plants; track plant.id) {
+            <li class="card" cdkDrag [cdkDragData]="plant" [cdkDragDisabled]="saving().includes(plant.id)">
+              <div class="handle" cdkDragHandle>
+                <span class="grip" aria-hidden="true">⠿</span>
+                <span class="name">{{ plant.name }}</span>
+              </div>
+              @if (rooms().length > 1) {
+                <div class="move">
+                  <label class="visually-hidden" [for]="'move-' + plant.id">Move {{ plant.name }} to</label>
+                  <select #target [id]="'move-' + plant.id">
+                    @for (room of rooms(); track room) {
+                      <option [value]="room" [selected]="room === column.room">{{ room }}</option>
+                    }
+                  </select>
+                  <button
+                    type="button"
+                    [disabled]="saving().includes(plant.id)"
+                    (click)="moveWithKeyboard(plant, target.value)"
+                  >
+                    Move <span class="visually-hidden">{{ plant.name }}</span>
+                  </button>
+                </div>
+              }
+            </li>
+          } @empty {
+            <li class="empty">No plants here</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+}
