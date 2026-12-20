@@ -143,3 +143,22 @@ Template for each entry (a few bullet points is enough):
 **Got stuck on / how I got unstuck:**
 
 - The first save hung on "Saving…" because the free server was waking up. Basil and Aloe were then saved in the same second. Clicking again would have made a duplicate plant.
+
+## 2026-12-20
+
+**Worked on:**
+- Offline sync: when I tap Watered and the server is asleep, the watering is saved on my phone and sent later with the time I tapped.
+- Rooms page: I can see all plants by room and move one by dragging it, or by choosing the room on its card.
+- Statistics page: the chart shows how many waterings we did each week in the last 8 weeks, and who did them.
+
+**Decisions (and alternatives I rejected):**
+- I had the watering saved on the phone first because the server can take over 2 minutes to wake up, and if I closed the page in that time the watering would be lost.
+- I chose to do offline sync before the board and the chart.
+
+**AI: where it helped, where it got things wrong, how I noticed:**
+- AI helped me with the code and tests for offline sync, the Rooms page and the Statistics page, and it found and fixed the mistakes in the browser (like a sync bar that was sometimes invisible), while I chose the features and their order.
+- It got wrong: after a reload without a connection, Today still offered a plant that had already been watered.
+- It was noticed by: the AI testing the app in a browser with a fake server switched off, where the watered Orchid showed up in the list again.
+
+**Got stuck on / how I got unstuck:**
+- The hardest part to understand was why the server can refuse a watering that is actually ours (the 409 check), so I went through that part of the code until it made sense.
