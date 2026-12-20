@@ -113,7 +113,7 @@ describe('Today', () => {
 
     button().click();
     (await request(`${environment.apiUrl}/plants/5/waterings`)).flush(null, { status: 409, statusText: 'Conflict' });
-    (await request(`${environment.apiUrl}/plants/5/waterings?size=50&sort=wateredAt,desc`)).flush({
+    (await request(`${environment.apiUrl}/plants/5/waterings?size=60&sort=wateredAt,desc`)).flush({
       content: [{ id: 1, wateredAt: '2026-12-20T08:00:00', wateredBy: 'Mom', notes: null }],
       totalElements: 1,
     });

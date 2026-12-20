@@ -1,0 +1,41 @@
+<h2>Waterings per week</h2>
+
+@if (waterings.isLoading() && !waterings.hasValue()) {
+  <app-loading what="the waterings" />
+} @else if (waterings.error()) {
+  <app-load-error what="the waterings" (retry)="waterings.reload()" />
+} @else if (total() === 0) {
+  <p class="state">No waterings in the last {{ weeks().length }} weeks.</p>
+} @else {
+  <p class="hint">
+    {{ total() }} {{ total() === 1 ? 'watering' : 'waterings' }} in the last {{ weeks().length }} weeks,
+    for the plants you have now.
+  </p>
+  <app-waterings-chart [weeks]="weeks()" />
+
+  <div class="table">
+    <table>
+      <caption>The same numbers as a table</caption>
+      <thead>
+        <tr>
+          <th scope="col">Week starting</th>
+          @for (person of people; track person) {
+            <th scope="col">{{ person }}</th>
+          }
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (week of weeks(); track week.start.getTime()) {
+          <tr>
+            <th scope="row">{{ week.start | date: 'd MMM' }}</th>
+            @for (count of week.counts; track $index) {
+              <td>{{ count }}</td>
+            }
+            <td>{{ week.total }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

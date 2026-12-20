@@ -92,3 +92,22 @@ describe('PlantService.update and remove', () => {
     backend.verify();
   });
 });
+
+describe('PlantService.allRecentWaterings', () => {
+  it('puts the histories of all plants together', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const backend = TestBed.inject(HttpTestingController);
+    const history = (id: number) => `${environment.apiUrl}/plants/${id}/waterings?size=60&sort=wateredAt,desc`;
+    let ids: number[] = [];
+
+    TestBed.inject(PlantService).allRecentWaterings().subscribe((all) => (ids = all.map((w) => w.id)));
+    backend.expectOne(`${environment.apiUrl}/plants?size=100`).flush({ content: [{ id: 1 }, { id: 2 }] });
+    backend.expectOne(history(1)).flush({ content: [{ id: 10 }, { id: 11 }] });
+    backend.expectOne(history(2)).flush({ content: [{ id: 20 }] });
+
+    expect(ids).toEqual([10, 11, 20]);
+    backend.verify();
+  });
+});

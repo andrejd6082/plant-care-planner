@@ -33,5 +33,10 @@ export const routes: Routes = [
     title: 'Rooms · Plant Care Planner',
     loadComponent: () => import('./board/board').then((m) => m.Board),
   },
+  {
+    path: 'stats',
+    title: 'Statistics · Plant Care Planner',
+    loadComponent: () => import('./stats/stats').then((m) => m.Stats),
+  },
   { path: '**', redirectTo: 'today' },
 ];

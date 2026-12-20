@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Fertilisation, NewPlant, NewWatering, Page, Plant, PlantFilter, Summary, Watering } from './plant';
 
@@ -71,10 +71,23 @@ export class PlantService {
     return this.http.post(`${this.plantsUrl}/${plantId}/waterings`, watering);
   }
 
-  // The newest waterings of a plant, loaded once.
+  // The newest waterings of a plant, loaded once. 60 covers the 8 weeks of the
+  // chart, because the API allows one watering per 24 hours.
   recentWaterings(plantId: number): Observable<Page<Watering>> {
     return this.http.get<Page<Watering>>(
-      `${this.plantsUrl}/${plantId}/waterings?size=50&sort=wateredAt,desc`,
+      `${this.plantsUrl}/${plantId}/waterings?size=60&sort=wateredAt,desc`,
+    );
+  }
+
+  // The newest waterings of all plants together. The API only has them per
+  // plant, so this loads the plants first and then each history in parallel.
+  allRecentWaterings(): Observable<Watering[]> {
+    return this.http.get<Page<Plant>>(this.plantsUrl, { params: { size: 100 } }).pipe(
+      switchMap(({ content: plants }) =>
+        // forkJoin never answers for an empty list, so that case is separate.
+        plants.length ? forkJoin(plants.map((plant) => this.recentWaterings(plant.id))) : of([]),
+      ),
+      map((histories) => histories.flatMap((history) => history.content)),
     );
   }
 
