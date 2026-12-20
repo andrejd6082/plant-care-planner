@@ -47,10 +47,11 @@ import { WateringSync } from './watering-sync';
 
     .item {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.6rem 1rem;
+      gap: 0.5rem 1rem;
+      /* The free room on the right is for Netlify's badge, which would cover the button. */
+      padding: 0.6rem 10rem 0.6rem 1rem;
       border-top: 3px solid var(--warning);
       background: var(--surface);
     }
