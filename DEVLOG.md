@@ -162,3 +162,21 @@ Template for each entry (a few bullet points is enough):
 
 **Got stuck on / how I got unstuck:**
 - The hardest part to understand was why the server can refuse a watering that is actually ours (the 409 check), so I went through that part of the code until it made sense.
+
+## 2026-12-22
+
+**Worked on:**
+- The retries, rejected entries and temporary IDs to be handled and tested.
+- Rejected waterings now stay on the phone until you tap OK.
+- There are 10 new tests, 89 in total.
+
+**Decisions (and alternatives I rejected):**
+- The reason for a rejection is stored in the same place as the waiting waterings, instead of only in memory, where a reload deletes it.
+- An old rejection stays until you tap OK, even if you water the plant again, so you can't miss it.
+
+**AI: where it helped, where it got things wrong, how I noticed:**
+- AI helped me compare the code with the professor's note, then told me how to write the fix and the tests.
+- The Dec 20 version lost the rejection message after a reload, and the tests didn't check for that.
+
+**Got stuck on / how I got unstuck:**
+- Why a rejected watering disappeared after a reload. It was only kept in memory, and a reload clears memory. The phone's database survives it.
