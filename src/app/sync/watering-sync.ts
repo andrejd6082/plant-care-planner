@@ -7,10 +7,10 @@ import { QueuedWatering, WateringQueue } from './watering-queue';
 
 // waiting: saved on this device, the API doesn't have it yet
 // sent:    the API has it
-// refused: the API will never accept it, "problem" says why
+// refused: the API will never accept it, "problem" says why. It stays on the
+//          device until the user has read the message and dismissed it
 export interface WateringEntry extends QueuedWatering {
   status: 'waiting' | 'sent' | 'refused';
-  problem?: string;
 }
 
 const RETRY_MS = 30_000;
@@ -52,7 +52,10 @@ export class WateringSync {
       this.entries.update((entries) => {
         const known = new Set(entries.map((e) => e.id));
         const fromLastTime = stored.filter((w) => !known.has(w.id));
-        return [...fromLastTime.map((w) => ({ ...w, status: 'waiting' as const })), ...entries];
+        return [
+          ...fromLastTime.map((w) => ({ ...w, status: w.problem ? ('refused' as const) : ('waiting' as const) })),
+          ...entries,
+        ];
       });
     } catch {
       // No storage, so there is nothing from last time. log() reports it if
@@ -67,13 +70,14 @@ export class WateringSync {
       id: crypto.randomUUID(),
       wateredAt: new Date().toISOString(),
     };
-    // Replaces an older finished entry of this plant, e.g. a refused one.
+    // Replaces an older sent entry of this plant. A refused one stays until it
+    // is dismissed, otherwise its message could disappear unread.
     this.entries.update((entries) => [
-      ...entries.filter((e) => e.plantId !== queued.plantId || e.status === 'waiting'),
+      ...entries.filter((e) => e.plantId !== queued.plantId || e.status !== 'sent'),
       { ...queued, status: 'waiting' },
     ]);
     try {
-      await this.queue.add(queued);
+      await this.queue.save(queued);
     } catch {
       this.storageFailed.set(true);
     }
@@ -89,8 +93,14 @@ export class WateringSync {
       .at(-1);
   }
 
-  dismiss(id: string): void {
+  // The user has read why a watering was refused, so it can be forgotten.
+  async dismiss(id: string): Promise<void> {
     this.entries.update((entries) => entries.filter((e) => e.id !== id));
+    try {
+      await this.queue.remove(id);
+    } catch {
+      // If it stays stored, the message is shown once more next time.
+    }
   }
 
   // Sends everything that is waiting, one at a time. The list is read again on
@@ -156,10 +166,15 @@ export class WateringSync {
 
   private async finish(entry: WateringEntry, result: Pick<WateringEntry, 'status' | 'problem'>): Promise<void> {
     try {
-      await this.queue.remove(entry.id);
+      if (result.status === 'refused') {
+        const { status, ...watering } = entry;
+        await this.queue.save({ ...watering, problem: result.problem });
+      } else {
+        await this.queue.remove(entry.id);
+      }
     } catch {
-      // If it stays stored, it is sent again next time and resolveConflict
-      // recognises it as ours.
+      // It then stays stored as waiting and is sent again next time. The API
+      // gives the same answer, and resolveConflict recognises our own watering.
     }
     this.entries.update((entries) => entries.map((e) => (e.id === entry.id ? { ...e, ...result } : e)));
     if (result.status === 'sent') this.sentCount.update((count) => count + 1);

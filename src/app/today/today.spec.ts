@@ -56,7 +56,7 @@ describe('Today', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         // The real queue has its own tests; here it only has to accept things.
-        { provide: WateringQueue, useValue: { add: async () => {}, remove: async () => {} } },
+        { provide: WateringQueue, useValue: { save: async () => {}, remove: async () => {} } },
       ],
     });
     backend = TestBed.inject(HttpTestingController);

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DBSchema, IDBPDatabase, openDB } from 'idb';
 
-// A watering saved on this device that the API may not have yet.
+// A watering kept on this device: the API doesn't have it yet, or refused it.
 export interface QueuedWatering {
   id: string; // made on this device, because the API hasn't given it an id yet
   plantId: number;
@@ -9,6 +9,7 @@ export interface QueuedWatering {
   wateredBy: string;
   wateredAt: string; // when the button was tapped, ISO time in UTC
   notes?: string;
+  problem?: string; // why the API refused it; missing while it waits to be sent
 }
 
 interface PlantCareDb extends DBSchema {
@@ -22,7 +23,8 @@ interface PlantCareDb extends DBSchema {
 export class WateringQueue {
   private db?: Promise<IDBPDatabase<PlantCareDb>>;
 
-  async add(watering: QueuedWatering): Promise<void> {
+  // Adds a watering, or replaces the stored one with the same id.
+  async save(watering: QueuedWatering): Promise<void> {
     await (await this.open()).put('waterings', watering);
   }
 

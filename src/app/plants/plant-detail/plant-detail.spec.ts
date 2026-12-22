@@ -39,7 +39,7 @@ describe('PlantDetail', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: WateringQueue, useValue: { add: async () => {}, remove: async () => {} } },
+        { provide: WateringQueue, useValue: { save: async () => {}, remove: async () => {} } },
       ],
     });
     backend = TestBed.inject(HttpTestingController);
