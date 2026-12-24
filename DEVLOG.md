@@ -180,3 +180,18 @@ Template for each entry (a few bullet points is enough):
 
 **Got stuck on / how I got unstuck:**
 - Why a rejected watering disappeared after a reload. It was only kept in memory, and a reload clears memory. The phone's database survives it.
+
+## 2026-12-24
+
+**Worked on:** 
+- The icons next to the plant names on Today, Plants, Rooms and the plant page, plus a rose for the Swamp rose.
+
+**Decisions:**
+- The emoji instead of photos, because they need no image files or permissions. Only the rose was added, not a long list of plants I don't have.
+
+**AI: where it helped, where it got things wrong, how I noticed:**
+- It showed me how to do the code and tests. The icon was too close to the name at first, which I saw in the browser and fixed. Also, it suggested to add icons for many other plants.
+
+**Got stuck on / how I got unstuck:**
+- The rose didn't appear on the live site. I found "Out of credits" on Netlify: the free plan's credits were used up by many deploys. They renew after Dec 26, so I'll publish the final version on Dec 27.
+
