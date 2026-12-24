@@ -41,7 +41,7 @@
       @let entry = sync.latestFor(plant.id);
       <li class="plant" [class.done]="entry?.status === 'sent'">
         <div class="info">
-          <h3>{{ plant.name }}</h3>
+          <h3><app-plant-icon [plant]="plant" /> {{ plant.name }}</h3>
           <p class="meta">{{ plant.room }} · {{ overdueText(plant) }}</p>
         </div>
 

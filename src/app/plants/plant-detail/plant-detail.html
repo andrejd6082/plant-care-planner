@@ -9,7 +9,7 @@
 } @else if (plant.hasValue()) {
   @let p = plant.value();
   <div class="title">
-    <h2>{{ p.name }}</h2>
+    <h2><app-plant-icon [plant]="p" /> {{ p.name }}</h2>
     <div class="actions">
       <a class="button-link" [routerLink]="['/plants', p.id, 'edit']">Edit</a>
       <button type="button" class="danger" [disabled]="deleting()" (click)="remove(p.name)">

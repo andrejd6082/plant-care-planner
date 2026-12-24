@@ -8,8 +8,8 @@ import { environment } from '../../environments/environment';
 import { Plant } from '../plants/plant';
 import { Board } from './board';
 
-const basil = { id: 2, name: 'Basil', room: 'Kitchen' } as Plant;
-const orchid = { id: 3, name: 'Orchid', room: 'Bedroom' } as Plant;
+const basil = { id: 2, name: 'Basil', species: 'Ocimum basilicum', room: 'Kitchen' } as Plant;
+const orchid = { id: 3, name: 'Orchid', species: 'Phalaenopsis', room: 'Bedroom' } as Plant;
 
 describe('Board', () => {
   let fixture: ComponentFixture<Board>;

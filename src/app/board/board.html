@@ -24,6 +24,7 @@
             <li class="card" cdkDrag [cdkDragData]="plant" [cdkDragDisabled]="saving().includes(plant.id)">
               <div class="handle" cdkDragHandle>
                 <span class="grip" aria-hidden="true">⠿</span>
+                <app-plant-icon [plant]="plant" />
                 <span class="name">{{ plant.name }}</span>
               </div>
               @if (rooms().length > 1) {

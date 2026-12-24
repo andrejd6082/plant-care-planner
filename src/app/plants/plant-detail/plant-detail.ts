@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { PlantService } from '../plant.service';
+import { PlantIcon } from '../plant-icon';
 import { daysOverdue, nextWatering } from '../overdue';
 import { parseApiTime } from '../../core/api-time';
 import { Loading, LoadError } from '../../shared/load-states';
@@ -12,7 +13,7 @@ import { WaterForm } from './water-form';
 
 @Component({
   selector: 'app-plant-detail',
-  imports: [DatePipe, RouterLink, Loading, LoadError, FertiliseForm, MoveRoomForm, WaterForm],
+  imports: [DatePipe, PlantIcon, RouterLink, Loading, LoadError, FertiliseForm, MoveRoomForm, WaterForm],
   templateUrl: './plant-detail.html',
   styleUrl: './plant-detail.scss',
 })

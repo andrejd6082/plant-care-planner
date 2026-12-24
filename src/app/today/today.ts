@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { PlantService } from '../plants/plant.service';
 import { Plant } from '../plants/plant';
+import { PlantIcon } from '../plants/plant-icon';
 import { byUrgency, daysOverdue } from '../plants/overdue';
 import { HouseholdService } from '../household/household.service';
 import { WhoPicker } from '../household/who-picker';
@@ -11,7 +12,7 @@ import { loadSavedList, saveList } from './saved-list';
 
 @Component({
   selector: 'app-today',
-  imports: [DatePipe, WhoPicker, Loading, LoadError],
+  imports: [DatePipe, PlantIcon, WhoPicker, Loading, LoadError],
   templateUrl: './today.html',
   styleUrl: './today.scss',
 })

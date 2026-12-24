@@ -70,7 +70,7 @@ describe('Today', () => {
       plant({ id: 1, name: 'Fern', lastWateredAt: '2026-12-01T08:00:00', recommendedDaysBetweenWater: 3 }),
       plant({ id: 2, name: 'Cactus', lastWateredAt: null }),
     ]);
-    const names = [...page().querySelectorAll('li h3')].map((h) => h.textContent);
+    const names = [...page().querySelectorAll('li h3')].map((h) => h.lastChild?.textContent?.trim());
     expect(names).toEqual(['Cactus', 'Fern']);
   });
 

@@ -4,13 +4,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { PlantService } from '../plants/plant.service';
 import { Plant } from '../plants/plant';
+import { PlantIcon } from '../plants/plant-icon';
 import { Loading, LoadError } from '../shared/load-states';
 
 // All plants in columns, one per room. A plant is moved by dragging it, or
 // with the "Move to" list on its card, which also works with the keyboard.
 @Component({
   selector: 'app-board',
-  imports: [CdkDropListGroup, CdkDropList, CdkDrag, CdkDragHandle, RouterLink, Loading, LoadError],
+  imports: [CdkDropListGroup, CdkDropList, CdkDrag, CdkDragHandle, PlantIcon, RouterLink, Loading, LoadError],
   templateUrl: './board.html',
   styleUrl: './board.scss',
 })

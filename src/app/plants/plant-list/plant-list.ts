@@ -3,12 +3,13 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PlantService } from '../plant.service';
 import { Plant } from '../plant';
+import { PlantIcon } from '../plant-icon';
 import { parseApiTime } from '../../core/api-time';
 import { Loading, LoadError } from '../../shared/load-states';
 
 @Component({
   selector: 'app-plant-list',
-  imports: [DatePipe, RouterLink, Loading, LoadError],
+  imports: [DatePipe, PlantIcon, RouterLink, Loading, LoadError],
   templateUrl: './plant-list.html',
   styleUrl: './plant-list.scss',
 })

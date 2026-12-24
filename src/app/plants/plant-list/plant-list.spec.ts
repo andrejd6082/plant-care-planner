@@ -79,7 +79,7 @@ describe('PlantList', () => {
       totalElements: 2,
     });
 
-    const names = [...(fixture.nativeElement as HTMLElement).querySelectorAll('h3')].map((h) => h.textContent);
+    const names = [...(fixture.nativeElement as HTMLElement).querySelectorAll('h3 a')].map((h) => h.textContent);
     expect(names).toEqual(['Fern', 'Aloe']);
     expect(text()).toContain('Needs water');
     expect(text()).toContain('by Mom');
