@@ -15,6 +15,10 @@ describe('iconFor', () => {
     expect(iconFor({ name: 'Fern', species: 'Monstera deliciosa' })).toBe('🍃');
   });
 
+  it('shows a rose for the swamp rose', () => {
+    expect(iconFor({ name: 'Swamp rose', species: 'Rosa Palustris' })).toBe('🌹');
+  });
+
   it('uses a plant pot for every other plant', () => {
     expect(iconFor({ name: 'Jade Plant', species: 'Crassula ovata' })).toBe('🪴');
   });

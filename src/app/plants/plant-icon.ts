@@ -6,6 +6,8 @@ const ICONS: readonly [word: string, icon: string][] = [
   ['cact', '🌵'], // cactus and Cactaceae
   ['orchid', '🌸'],
   ['phalaenopsis', '🌸'],
+  ['swamp rose', '🌹'],
+  ['rosa palustris', '🌹'],
   ['basil', '🌿'],
   ['fern', '🌿'],
   ['monstera', '🍃'],
